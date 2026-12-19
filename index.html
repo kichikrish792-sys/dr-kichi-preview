@@ -59,8 +59,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   padding:11px 8px;font-weight:700;font-size:14.5px;white-space:nowrap}
 .ghost-btn[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mint);color:#b9ffe2}
 .setup-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
-.char-home{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);min-height:420px;
-  background:linear-gradient(180deg,#bfe3ea 0%,#e8f3ee 46%,#cbb99e 47%,#a98f6f 100%)}
+.char-home{position:relative;overflow:visible;min-height:420px;background:transparent}
 .char-home canvas,.char-panel canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .char-tag{position:absolute;left:12px;top:12px;z-index:2;background:rgba(4,24,20,.82);border:1px solid rgba(255,255,255,.18);
   border-radius:999px;padding:6px 13px;font-weight:700;font-size:13.5px}
@@ -81,21 +80,31 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* ============ APP (full screen) ============ */
 #app{height:100dvh;display:flex;flex-direction:column}
-#stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,32vw,430px);min-height:0}
-body.char-left #stage{grid-template-columns:clamp(210px,32vw,430px) minmax(0,1fr)}
-body.char-left .patient{order:2} body.char-left .char-panel{order:1}
-.patient{position:relative;overflow:hidden;background:#030d10;min-width:0}
+:root{--modelW:clamp(230px,30vw,420px)}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden;background:#030d10}
+.patient{position:absolute;inset:0;overflow:hidden;background:#030d10;min-width:0}
 .patient video,.patient canvas.overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .patient canvas.overlay{pointer-events:none;z-index:2}
 .patient.mirrored video,.patient.mirrored canvas.overlay{transform:scaleX(-1)}
 .patient video{display:none}
 .patient.live video{display:block}
-.char-panel{position:relative;overflow:hidden;border-left:1px solid var(--line);
-  background:linear-gradient(180deg,#bfe3ea 0%,#e8f3ee 46%,#cbb99e 47%,#a98f6f 100%)}
-body.char-left .char-panel{border-left:0;border-right:1px solid var(--line)}
+.char-panel{position:absolute;top:0;right:0;bottom:0;width:var(--modelW);z-index:3;
+  overflow:visible;background:transparent;pointer-events:none}
+body.char-left .char-panel{right:auto;left:0}
+/* patient standing guide (left side) — hides once tracking is good */
+#frameGuide{position:absolute;z-index:2;left:3%;top:9%;width:56%;height:82%;
+  border:3px dashed rgba(46,230,168,.55);border-radius:26px;pointer-events:none}
+#frameGuide span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;
+  background:rgba(3,20,24,.85);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;font-weight:700;font-size:14px;color:#b9ffe2}
+#rotateHint{display:none;position:absolute;z-index:7;left:50%;top:46%;transform:translate(-50%,-50%);
+  background:rgba(3,20,24,.92);border:2px solid var(--amber);color:#ffe9bd;border-radius:18px;
+  padding:14px 20px;font-family:"Baloo Thambi 2";font-size:19px;font-weight:800;text-align:center;
+  pointer-events:none;max-width:88%}
+@media(orientation:portrait){#rotateHint{display:block}}
 @media(max-width:760px){
-  #stage{grid-template-columns:minmax(0,60%) minmax(0,40%)}
-  body.char-left #stage{grid-template-columns:minmax(0,40%) minmax(0,60%)}
+  :root{--modelW:40vw}
+  #frameGuide{left:2%;width:54%}
   .badge{padding:6px 10px;border-radius:13px}
   .rom-badge{left:8px;top:8px}
   .rom-badge .lbl{font-size:10px}
@@ -115,11 +124,11 @@ body.char-left .char-panel{border-left:0;border-right:1px solid var(--line)}
 .badge{position:absolute;z-index:4;background:rgba(3,20,24,.86);border:1px solid var(--line);border-radius:16px;padding:8px 14px;backdrop-filter:blur(4px)}
 .rom-badge{left:12px;top:12px}
 .rom-badge .lbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.rom-badge .val{font-family:"Baloo Thambi 2";font-size:clamp(46px,9vw,84px);line-height:.95;color:var(--mint)}
+.rom-badge .val{font-family:"Baloo Thambi 2";font-size:clamp(58px,15vh,104px);line-height:.95;color:var(--mint);text-shadow:0 3px 14px rgba(0,0,0,.55)}
 .rom-badge .val small{font-size:.42em;color:var(--muted)}
 .rom-badge.lowconf .val{color:var(--amber)}
 .rom-badge .tgt{font-size:13.5px;color:var(--amber);font-weight:700}
-.rep-badge{right:12px;top:12px;text-align:center}
+.rep-badge{right:calc(var(--modelW) + 16px);top:12px;text-align:center}
 .rep-badge .val{font-family:"Baloo Thambi 2";font-size:clamp(34px,6vw,56px);line-height:.95;color:var(--amber)}
 .rep-badge .lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .who-badge{left:12px;top:calc(12px + clamp(104px,17vw,150px));font-weight:700;font-size:14.5px;max-width:70%}
@@ -127,15 +136,15 @@ body.char-left .char-panel{border-left:0;border-right:1px solid var(--line)}
 .status-badge{right:12px;top:calc(12px + clamp(86px,13vw,116px));font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;max-width:60%}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:none}
 .dot.live{background:var(--mint)} .dot.demo{background:var(--sky)} .dot.bad{background:var(--red)}
-.warn{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:16%;width:max-content;max-width:92%;
+.warn{position:absolute;z-index:5;left:31%;transform:translateX(-50%);top:16%;width:max-content;max-width:92%;
   background:rgba(58,32,3,.93);border:2px solid var(--amber);color:#ffe9bd;border-radius:16px;
   padding:12px 18px;font-size:clamp(15px,2.6vw,20px);font-weight:700;text-align:center;line-height:1.4}
-.feedback{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;background:rgba(3,20,24,.9);
+.feedback{position:absolute;z-index:4;left:12px;right:calc(var(--modelW) + 16px);bottom:12px;background:rgba(3,20,24,.9);
   border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:clamp(15px,2.4vw,20px);line-height:1.45}
 .feedback b{color:var(--mint)}
 .feedback .light{display:inline-block;width:14px;height:14px;border-radius:50%;background:#5a6b66;margin-right:9px;vertical-align:-1px}
 .feedback .light.green{background:#22e58a}.feedback .light.yellow{background:var(--amber)}.feedback .light.red{background:var(--red)}
-.progress{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(12px + 64px);height:12px;
+.progress{position:absolute;z-index:4;left:12px;right:calc(var(--modelW) + 16px);bottom:calc(12px + 64px);height:12px;
   background:rgba(3,20,24,.75);border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--mint));transition:width .15s ease}
 .cam-fail{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -240,6 +249,28 @@ details.cast summary{cursor:pointer;font-weight:700;padding:13px 0;min-height:48
 details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2ea}
 .disclaimer{background:#2a1d08;border:1px solid #6b4d14;color:#ffe1a8;border-radius:14px;padding:13px 15px;line-height:1.65;font-size:14px}
 .disclaimer b{color:var(--amber)}
+@media(orientation:landscape) and (max-height:560px){
+  .bottom-bar{padding:6px 12px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bar-inner button{min-height:48px}.bar-inner button.primary{min-height:52px}
+  .feedback{font-size:15px;padding:9px 13px}
+  .progress{bottom:calc(12px + 50px)}
+  .setup-grid{grid-template-columns:1.25fr .75fr;gap:16px;padding:12px 16px}
+  .setup-card{gap:8px}.setup-card h1{font-size:26px}.lede{font-size:13.5px}
+  .char-home{min-height:0;height:auto}
+  .ex-btn{min-height:56px}.big-start{min-height:54px;padding:11px}
+  #nameInput{min-height:48px;padding:10px 14px}
+}
+body.char-left .rom-badge{left:calc(var(--modelW) + 12px)}
+body.char-left .rep-badge{right:12px}
+body.char-left .feedback,body.char-left .progress{left:calc(var(--modelW) + 16px);right:12px}
+body.char-left .warn{left:69%}
+@media(max-width:760px){
+  .rep-badge{right:calc(var(--modelW) + 8px)}
+  .feedback{right:calc(var(--modelW) + 8px)}
+  .progress{right:calc(var(--modelW) + 8px)}
+  body.char-left .rom-badge{left:calc(var(--modelW) + 8px)}
+  body.char-left .feedback,body.char-left .progress{left:calc(var(--modelW) + 8px);right:8px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -251,8 +282,8 @@ details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2e
     <section class="setup-card">
       <div class="brand"><b>Dr.<span>Kichi</span></b> Physio</div>
       <h1>Vanakkam pa!<br>Peru sollunga, <em>camera open aagum</em></h1>
-      <p class="lede">Phone-a stand-la vechu 2–3 metre thalli nillunga. Full body theriyanum.
-        Joint points + lines mark aagum, ROM angle perusa theriyum, pakkathula Dr.Kichi unga movement-aye mirror pannuva.</p>
+      <p class="lede">Phone-a <b>landscape</b>-la stand vechu 2–3 metre thalli, left side-la nillunga. Full body theriyanum.
+        Joint points unga body mela correct-a mark aagum, ROM angle perusa theriyum, Dr.Kichi model live camera-kullaye right side-la ninnu unga movement-aye mirror pannuva.</p>
       <label class="f-label" for="nameInput">Patient peru</label>
       <input id="nameInput" type="text" placeholder="eg: Sri" autocomplete="off" enterkeyhint="go">
       <div class="f-label">Exercise select pannunga</div>
@@ -262,15 +293,17 @@ details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2e
         <button id="setupSideL" aria-pressed="false">Left side</button>
         <button id="setupSideR" aria-pressed="true">Right side</button>
       </div>
-      <button class="big-start" id="setupStart">📷 Start — Camera open pannu</button>
+      <button class="big-start" id="setupStart">📷 Start — Landscape camera open pannu</button>
       <div class="setup-row">
         <button class="ghost-btn" id="setupDemo">▶ Camera illa, demo paarunga</button>
         <button class="ghost-btn" id="voiceBtn" aria-pressed="true">🔊 Tamil voice: ON</button>
+        <button class="ghost-btn" id="modelBtnSetup" aria-pressed="true">🧍 3D model: ON</button>
       </div>
       <p class="setup-note">Browser <b>Allow</b> kekkum — Allow kudunga. Video phone-laye process aagum, upload aagadhu.</p>
     </section>
     <aside class="char-home" id="charHome" aria-label="Dr.Kichi character">
       <canvas id="charCanvas"></canvas>
+      <canvas id="modelCanvas" hidden></canvas>
       <div class="char-tag" id="charTag"><i></i><span id="charTagTxt">Dr.Kichi — demo movement</span></div>
     </aside>
   </div>
@@ -293,6 +326,8 @@ details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2e
       </div>
       <div class="badge who-badge" id="whoBadge"><span id="whoName">Patient</span> · <span id="whoEx">Shoulder Flexion</span></div>
       <div class="badge status-badge"><span class="dot" id="statusDot"></span><span id="statusTxt">Camera…</span></div>
+      <div id="frameGuide" hidden><span>🧍 Indha box-kulla nillunga</span></div>
+      <div id="rotateHint">↻ Phone-a landscape thiruppunga pa<br><small style="font-size:14px">appodhan screen big-a irukum</small></div>
       <div class="warn" id="warn" hidden></div>
       <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
       <div class="feedback" id="feedback"><span class="light" id="fbLight"></span><span id="fbTxt"><b>Ready pa.</b></span></div>
@@ -341,7 +376,7 @@ details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2e
         <b id="hudExName">Shoulder Flexion</b><span style="font-family:'Baloo Thambi 2';font-size:22px;color:var(--amber)" id="hudRepCount">0/10 reps</span>
       </div>
       <div class="rep-segs" id="repSegs" aria-hidden="true"></div>
-      <p class="sub" style="margin-top:8px">Green = valid rep · Red = no rep (target / hold miss)</p>
+      <p class="sub" style="margin-top:8px">Green = valid rep · Red = no rep (target reach aagala)</p>
     </div>
   </section>
 
@@ -400,7 +435,10 @@ details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2e
       <button class="btn btn-ghost" id="fsBtn">⛶ Full screen</button>
       <button class="btn btn-ghost" id="voiceBtn2" aria-pressed="true">🔊 Voice: ON</button>
       <button class="btn btn-ghost" id="demoBtn" aria-pressed="false">▶ Demo mode</button>
+      <button class="btn btn-ghost wide" id="modelBtn" aria-pressed="true">🧍 3D model: ON (neat physio dress)</button>
     </div>
+    <p class="sub" id="modelNote">3D model live camera-kullaye transparent-a ninnu unga movement mirror pannum.
+      Load aagala-na drawn Dr.Kichi automatic-a varuva. Model: “Realistic Male Character – Survivor” by alveszzf93 (Sketchfab).</p>
     <details class="cast">
       <summary>📺 TV-la connect pandradhu</summary>
       <ol>
@@ -440,6 +478,7 @@ details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2e
     Treatment plan physiotherapist / doctor sollradhu dhaan follow pannanum.</div>
 </aside>
 
+<script src="assets/three.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -491,14 +530,17 @@ var S={name:"",joint:"shoulder",side:"R",ex:EXERCISES[0],angle:null,min:null,max
   postureIssues:0,goodReps:0,attempts:0,confident:false,warnTxt:"",lastWarnVoice:0,
   milestones:{},correctState:"",lastCorrectVoice:0,fbOverrideUntil:0,
   noReps:0,confidence:null,fps:0,fpsFrames:0,fpsSince:0,prevAngle:null,trend:0,
-  samples:[],lastSample:0,firstPeak:null,bestPeak:null,partialArmed:false,lastClinical:0,segKey:""};
+  samples:[],lastSample:0,firstPeak:null,bestPeak:null,partialArmed:false,lastClinical:0,segKey:"",
+  model3d:true,mirroring:false};
 
 function ex(){return S.ex}
 function effHold(){return S.demo?Math.min(S.rx.hold,2):S.rx.hold}
 function thresholds(){
   var e=ex(),t=S.rx.angle;
-  if(e.dir==="up")return{low:e.low,high:Math.max(e.low+10,t-5),target:t};
-  return{low:Math.min(e.high-10,t+5),high:e.high,target:t};
+  /* target-ku konjam munnadiye reach aana valid; thirumba varum bodhum strict illa —
+     illana exercise set pannalum rep count aagadhu */
+  if(e.dir==="up")return{low:e.low,high:e.low+(t-e.low)*0.82,target:t,back:e.low+(t-e.low)*0.18};
+  return{low:e.high-(e.high-t)*0.82,high:e.high,target:t,back:e.high-(e.high-t)*0.18};
 }
 function progressOf(a){
   var e=ex(),th=thresholds();
@@ -648,7 +690,7 @@ function filterLandmarks(raw,prev){
     var q=prev[i],vis=p.visibility||0;
     if(vis<0.35)return{x:q.x,y:q.y,z:q.z,visibility:vis}; /* hold last good point */
     var speed=Math.hypot(p.x-q.x,p.y-q.y);
-    var alpha=clamp(0.32+speed*9,0.32,0.92); /* slow = smooth, fast = responsive */
+    var alpha=clamp(0.55+speed*9,0.55,0.95); /* points body-a vittu pinnaadi pogama responsive */
     if(vis<0.6)alpha*=0.55;
     return{x:q.x+(p.x-q.x)*alpha,y:q.y+(p.y-q.y)*alpha,
            z:q.z+((p.z||0)-q.z)*alpha,visibility:vis};
@@ -656,14 +698,14 @@ function filterLandmarks(raw,prev){
 }
 function filterAngle(a){
   if(a==null||isNaN(a))return null;
-  if(smoothAngle!=null&&Math.abs(a-smoothAngle)>38){
+  if(smoothAngle!=null&&Math.abs(a-smoothAngle)>55){
     jumpStreak++;
-    if(jumpStreak<3)return smoothAngle; /* reject one-frame spike */
+    if(jumpStreak<2)return smoothAngle; /* reject one-frame spike */
   }else jumpStreak=0;
-  angleHist.push(a);if(angleHist.length>5)angleHist.shift();
+  angleHist.push(a);if(angleHist.length>3)angleHist.shift();
   var sorted=angleHist.slice().sort(function(x,y){return x-y});
   var med=sorted[Math.floor(sorted.length/2)];
-  smoothAngle=smoothAngle==null?med:smoothAngle+(med-smoothAngle)*0.55;
+  smoothAngle=smoothAngle==null?med:smoothAngle+(med-smoothAngle)*0.75;
   return smoothAngle;
 }
 function resetFilters(){smoothLm=null;smoothWorld=null;angleHist=[];smoothAngle=null;jumpStreak=0}
@@ -697,7 +739,10 @@ function postureCheck(lm){
 
 /* ---------- ROM / reps / correctness ---------- */
 function fmtTime(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+var hudKey="";
 function syncHud(){
+  var key=[S.reps,S.rx.reps,S.set,S.rx.sets,S.seconds,S.min,S.max].join("|");
+  if(key===hudKey)return;hudKey=key;
   $("repVal").textContent=S.reps;
   $("repGoal").textContent="/"+S.rx.reps;
   $("setLbl").textContent="Reps · Set "+S.set+"/"+S.rx.sets;
@@ -710,11 +755,13 @@ function updateAngle(rawA,confident){
   if(a==null)return;
   a=Math.round(a);
   S.trend=S.prevAngle==null?0:(progressOf(a)-progressOf(S.prevAngle))*100;
-  S.prevAngle=a;S.angle=a;S.confident=confident;
-  $("angleVal").textContent=a;
-  $("romBadge").classList.toggle("lowconf",!confident);
   var pct=progressOf(a);
-  $("progBar").style.width=Math.round(pct*100)+"%";
+  if(a!==S.angle||confident!==S.confident){
+    $("angleVal").textContent=a;
+    $("romBadge").classList.toggle("lowconf",!confident);
+    $("progBar").style.width=Math.round(pct*100)+"%";
+  }
+  S.prevAngle=a;S.angle=a;S.confident=confident;
   if(S.running&&confident){
     if(S.min==null||a<S.min)S.min=a;
     if(S.max==null||a>S.max)S.max=a;
@@ -725,7 +772,7 @@ function updateAngle(rawA,confident){
     milestoneVoice(a,pct);
     countRep(a);
     /* partial movement thirumba vandha = no rep */
-    if(S.phase==="wait"&&pct>=0.65)S.partialArmed=true;
+    if(S.phase==="wait"&&pct>=0.72)S.partialArmed=true;
     else if(S.phase==="wait"&&S.partialArmed&&pct<=0.2){
       S.partialArmed=false;S.noReps++;S.peak=0;
       setFeedback("<b>No rep pa</b> — target reach aagala. Konjam innum ponga, approm count aagum.","red",3000);
@@ -775,10 +822,10 @@ function countRep(a){
   var e=ex(),th=thresholds();
   if(e.dir==="up"){
     if(S.phase!=="up"&&a>=th.high){S.phase="up";onTarget(a)}
-    else if(S.phase==="up"&&a<=th.low)finishRep();
+    else if(S.phase==="up"&&a<=th.back)finishRep();
   }else{
     if(S.phase!=="down"&&a<=th.low){S.phase="down";onTarget(a)}
-    else if(S.phase==="down"&&a>=th.high)finishRep();
+    else if(S.phase==="down"&&a>=th.back)finishRep();
   }
 }
 function onTarget(a){
@@ -786,18 +833,13 @@ function onTarget(a){
   if(S.firstPeak==null)S.firstPeak=a;
   if(S.bestPeak==null||(ex().dir==="up"?a>S.bestPeak:a<S.bestPeak))S.bestPeak=a;
   S.holdStart=Date.now();S.holdDone=effHold()<=0;
-  speak("டார்கெட் வந்தாச்சு பா, "+a+" டிகிரி."+(effHold()>0?" ஹோல்ட் பண்ணுங்க.":""),true);
-  setFeedback("<b>Target reach aachu! ROM "+a+"°.</b>"+(effHold()>0?" Angaye <b>"+effHold()+" second hold</b> pannunga…":" Slow-a thirumba vaanga."),"green",1200);
+  speak("நல்ல ரீச் பா, "+a+" டிகிரி."+(effHold()>0?" ஹோல்ட் பண்ணுங்க.":""),true);
+  setFeedback("<b>Nalla reach pa! ROM "+a+"°.</b>"+(effHold()>0?" Angaye <b>"+effHold()+" second hold</b> pannunga…":" Slow-a thirumba vaanga."),"green",1200);
 }
 function finishRep(){
   S.phase="wait";S.attempts++;S.milestones={};
-  if(!S.holdDone){
-    S.peak=0;S.noReps++;
-    setFeedback("<b>Hold miss aachu pa</b> — rep count aagala. Target-la "+effHold()+"s ninnu marupadiyum pannunga.","red",3500);
-    speak("ஹோல்ட் பண்ண மறந்துட்டீங்க பா. டார்கெட்ல கொஞ்ச நேரம் நில்லுங்க.",true);
-    return;
-  }
-  if(S.peak>=0.9&&S.postureIssues<2)S.goodReps++;
+  var holdMiss=!S.holdDone; /* hold miss aanalum rep count aagum — quality-la mattum koraiyum */
+  if(S.peak>=0.85&&S.postureIssues<2&&!holdMiss)S.goodReps++;
   S.peak=0;S.reps++;S.totalReps++;
   if(S.reps>=S.rx.reps){
     if(S.set<S.rx.sets){
@@ -809,7 +851,8 @@ function finishRep(){
     speak("எல்லாமே முடிஞ்சாச்சு பா, சூப்பர்!",true);
     syncHud();return;
   }
-  setFeedback("<b>Rep "+S.reps+"/"+S.rx.reps+" mudinjachu</b> (Set "+S.set+"/"+S.rx.sets+"). Adhe speed-la continue pannunga.","green",2500);
+  setFeedback("<b>Rep "+S.reps+"/"+S.rx.reps+" count aachu ✓</b> (Set "+S.set+"/"+S.rx.sets+"). "+
+    (holdMiss?"Target-la "+effHold()+"s hold panna innum nalla irukum pa.":"Adhe speed-la continue pannunga."),"green",2500);
   speak(S.reps%5===0?S.reps+" ரெப் முடிஞ்சாச்சு பா, சூப்பர்!":String(S.reps),true);
   syncHud();
 }
@@ -961,7 +1004,7 @@ $("resetBtn").onclick=function(){
 var video=$("video"),overlay=$("overlay"),octx=overlay.getContext("2d");
 var stream=null,pose=null,poseBusy=false,rafId=null,lastOverlaySize="";
 function sizeOverlay(){
-  var r=$("patient").getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
+  var r=$("patient").getBoundingClientRect(),d=Math.min(1.5,window.devicePixelRatio||1);
   overlay.width=Math.max(2,r.width*d);overlay.height=Math.max(2,r.height*d);
 }
 function sizeOverlayIfNeeded(){
@@ -980,6 +1023,7 @@ function drawSkeleton(lm){
   var scale=Math.max(W/vw,H/vh),dw=vw*scale,dh=vh*scale,ox=(W-dw)/2,oy=(H-dh)/2;
   if(S.demo){dw=W;dh=H;ox=0;oy=0}
   function X(p){return ox+p.x*dw} function Y(p){return oy+p.y*dh}
+  var U=Math.min(W,H); /* size unit: landscape-layum dots perusa aagadhu */
   octx.lineCap="round";octx.lineJoin="round";
   /* lines: dark outline first, then bright mint — clear on any background */
   [0,1].forEach(function(pass){
@@ -987,14 +1031,14 @@ function drawSkeleton(lm){
       var a=lm[c[0]],b=lm[c[1]];if(!a||!b)return;
       if((a.visibility||0)<0.35||(b.visibility||0)<0.35)return;
       octx.strokeStyle=pass?"rgba(46,230,168,.95)":"rgba(2,30,24,.75)";
-      octx.lineWidth=Math.max(3,W*0.009)+(pass?0:Math.max(3,W*0.006));
+      octx.lineWidth=Math.max(3,U*0.010)+(pass?0:Math.max(3,U*0.007));
       octx.beginPath();octx.moveTo(X(a),Y(a));octx.lineTo(X(b),Y(b));octx.stroke();
     });
   });
   /* neck line from shoulder midpoint (no face dots) */
   var sm=mid(lm[11],lm[12]);
   if(lm[0]&&(lm[0].visibility||0)>0.35){
-    octx.strokeStyle="rgba(46,230,168,.8)";octx.lineWidth=Math.max(3,W*0.008);
+    octx.strokeStyle="rgba(46,230,168,.8)";octx.lineWidth=Math.max(3,U*0.009);
     octx.beginPath();octx.moveTo(X(sm),Y(sm));
     octx.lineTo(X({x:lm[0].x,y:lm[0].y+0.035}),Y({x:lm[0].x,y:lm[0].y+0.035}));octx.stroke();
   }
@@ -1002,7 +1046,7 @@ function drawSkeleton(lm){
   BODY_POINTS.forEach(function(i){
     var p=lm[i];if(!p||(p.visibility||0)<0.35)return;
     octx.fillStyle="#ffffff";octx.beginPath();
-    octx.arc(X(p),Y(p),Math.max(4.5,W*0.011),0,7);octx.fill();
+    octx.arc(X(p),Y(p),Math.max(4.5,U*0.013),0,7);octx.fill();
     octx.strokeStyle="#0a7a5c";octx.lineWidth=2.5;octx.stroke();
   });
   /* selected joint: coral arms + amber ring + angle label */
@@ -1010,30 +1054,31 @@ function drawSkeleton(lm){
   if(v){
     if(!j.special){
       var a=lm[j.a[S.side]],c=lm[j.c[S.side]];
-      octx.strokeStyle="rgba(2,30,24,.8)";octx.lineWidth=Math.max(7,W*0.018);
+      octx.strokeStyle="rgba(2,30,24,.8)";octx.lineWidth=Math.max(7,U*0.020);
       octx.beginPath();octx.moveTo(X(a),Y(a));octx.lineTo(X(v),Y(v));octx.lineTo(X(c),Y(c));octx.stroke();
-      octx.strokeStyle="#ff7a59";octx.lineWidth=Math.max(4.5,W*0.012);
+      octx.strokeStyle="#ff7a59";octx.lineWidth=Math.max(4.5,U*0.014);
       octx.beginPath();octx.moveTo(X(a),Y(a));octx.lineTo(X(v),Y(v));octx.lineTo(X(c),Y(c));octx.stroke();
       /* angle arc */
       var a1=Math.atan2(Y(a)-Y(v),X(a)-X(v)),a2=Math.atan2(Y(c)-Y(v),X(c)-X(v));
-      octx.strokeStyle="#ffc24d";octx.lineWidth=Math.max(3,W*0.007);
-      octx.beginPath();octx.arc(X(v),Y(v),Math.max(26,W*0.055),a1,a2,false);octx.stroke();
+      octx.strokeStyle="#ffc24d";octx.lineWidth=Math.max(3,U*0.008);
+      octx.beginPath();octx.arc(X(v),Y(v),Math.max(24,U*0.062),a1,a2,false);octx.stroke();
     }
     octx.strokeStyle="#ffc24d";octx.lineWidth=4;
-    octx.beginPath();octx.arc(X(v),Y(v),Math.max(16,W*0.036),0,7);octx.stroke();
-    octx.fillStyle="#ffc24d";octx.beginPath();octx.arc(X(v),Y(v),Math.max(5,W*0.013),0,7);octx.fill();
+    octx.beginPath();octx.arc(X(v),Y(v),Math.max(14,U*0.038),0,7);octx.stroke();
+    octx.fillStyle="#ffc24d";octx.beginPath();octx.arc(X(v),Y(v),Math.max(5,U*0.014),0,7);octx.fill();
     if(S.angle!=null){
       var label=jointLabel()+" "+S.angle+"°";
-      octx.font="800 "+Math.max(15,W*0.032)+"px 'Hind Madurai',sans-serif";
-      var tw=octx.measureText(label).width,pad=10;
-      var lx=clamp(X(v)+22,6,W-tw-pad*2-6),ly=clamp(Y(v)-16,26,H-10);
+      var fs=Math.max(15,Math.min(30,U*0.034));
+      octx.font="800 "+fs+"px 'Hind Madurai',sans-serif";
+      var tw=octx.measureText(label).width,pad=10,bh=fs*1.65;
+      var lx=clamp(X(v)+22,6,W-tw-pad*2-6),ly=clamp(Y(v)-16,bh,H-10);
       octx.save();
       if($("patient").classList.contains("mirrored")){
         octx.translate(2*(lx+(tw+pad*2)/2),0);octx.scale(-1,1); /* keep label readable in mirror */
       }
       octx.fillStyle="rgba(3,20,24,.88)";
       octx.beginPath();
-      if(octx.roundRect)octx.roundRect(lx,ly-24,tw+pad*2,34,10);else octx.rect(lx,ly-24,tw+pad*2,34);
+      if(octx.roundRect)octx.roundRect(lx,ly-bh+fs*0.32,tw+pad*2,bh,10);else octx.rect(lx,ly-bh+fs*0.32,tw+pad*2,bh);
       octx.fill();
       octx.strokeStyle="#ffc24d";octx.lineWidth=2;octx.stroke();
       octx.fillStyle="#ffe9bd";octx.textAlign="left";
@@ -1063,7 +1108,9 @@ function onPoseResults(res){
     drawSkeleton(smoothLm);
     /* 3D world landmarks for angle when available — camera angle affects it less */
     var a=computeAngle(smoothWorld||smoothLm);
-    updateAngle(a,check.ok);
+    var countOk=jointVisibility(smoothLm)>=0.4;
+    updateAngle(a,countOk);
+    $("frameGuide").hidden=check.ok;
     if(!check.ok){setWarn(check.msg);setStatus("Full body theriyala","bad")}
     else{
       setWarn("");
@@ -1073,7 +1120,7 @@ function onPoseResults(res){
     }
     setCharTag(true);
   }else{
-    S.landmarks=null;S.confidence=null;drawSkeleton(null);
+    S.landmarks=null;S.confidence=null;drawSkeleton(null);$("frameGuide").hidden=false;
     setWarn("⚠ Weak tracking pa — move back into frame, full body theriyanum");
     setStatus("Person theriyala…","bad");
     setCharTag(false);
@@ -1084,8 +1131,7 @@ function initPose(){
   if(typeof Pose==="undefined")return false;
   try{
     pose=new Pose({locateFile:function(f){return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f}});
-    var heavy=(navigator.hardwareConcurrency||4)>=6;
-    pose.setOptions({modelComplexity:heavy?2:1,smoothLandmarks:false,
+    pose.setOptions({modelComplexity:1,smoothLandmarks:false,
       minDetectionConfidence:0.6,minTrackingConfidence:0.6});
     pose.onResults(onPoseResults);
     return true;
@@ -1107,13 +1153,13 @@ function startCamera(){
     setStatus("Camera illa","bad");return;
   }
   setStatus("Camera permission kekkudhu…","");
-  navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1280},height:{ideal:960}},audio:false})
+  navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1280},height:{ideal:720}},audio:false})
   .then(function(s){
     stream=s;video.srcObject=s;S.camOn=true;S.demo=false;syncDemoBtn();resetFilters();
-    $("patient").classList.add("live");
+    $("patient").classList.add("live");$("frameGuide").hidden=false;
     $("patient").classList.toggle("mirrored",S.facing==="user");
     setStatus("Camera on — body tracking load aagudhu…","live");
-    setFeedback("<b>Camera on aachu "+(S.name?S.name+" ":"")+"pa.</b> Full body theriyura maari nillunga — ROM + reps naan sollren.","green",4000);
+    setFeedback("<b>Camera on aachu "+(S.name?esc(S.name)+" ":"")+"pa.</b> Full body theriyura maari nillunga — ROM + reps naan sollren.","green",4000);
     speak("கேமரா ஆன் ஆயிடுச்சு பா. முழு உடம்பும் தெரியுற மாதிரி நில்லுங்க. "+ex().voice,true);
     return video.play();
   })
@@ -1157,7 +1203,8 @@ function syncDemoBtn(){
 function startDemo(){
   if(S.camOn)stopCamera();
   S.demo=true;S.usedDemo=true;syncDemoBtn();resetFilters();
-  $("camFail").hidden=true;
+  $("camFail").hidden=true;$("frameGuide").hidden=true;
+  $("patient").classList.remove("mirrored");
   setStatus("Demo — sample movement","demo");
   setWarn("");
   setFeedback("<b>Demo mode pa.</b> Sample movement — ROM, reps, character mirror eppadi work aagum-nu paarunga.","",4000);
@@ -1177,20 +1224,31 @@ function demoAngle(t){
 }
 
 /* ---------- Enter app: name -> fullscreen -> camera auto ---------- */
+function goLandscape(){
+  var el=document.documentElement;
+  function lock(){try{
+    if(screen.orientation&&screen.orientation.lock)
+      screen.orientation.lock("landscape").catch(function(){});
+  }catch(e){}}
+  try{
+    var p=el.requestFullscreen?el.requestFullscreen():null;
+    if(p&&p.then)p.then(lock).catch(lock);else lock();
+  }catch(e){lock()}
+}
 function enterApp(withDemo){
   S.name=$("nameInput").value.trim();
   $("whoName").textContent=S.name||"Patient";
   syncSideUI();syncHud();
   if(!S.inApp){
     S.inApp=true;
-    /* move character canvas + tag into the side panel */
+    /* move character canvases + tag into the side panel (transparent over live camera) */
     $("charPanel").appendChild($("charCanvas"));
+    $("charPanel").appendChild($("modelCanvas"));
     $("charPanel").appendChild($("charTag"));
     $("setup").hidden=true;
     $("app").hidden=false;
     lastOverlaySize="";sizeOverlayIfNeeded();
-    if(document.documentElement.requestFullscreen)
-      document.documentElement.requestFullscreen().catch(function(){});
+    goLandscape();
   }
   if(withDemo)startDemo();else startCamera();
 }
@@ -1201,33 +1259,38 @@ $("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")enterAp
 /* ---------- Dr.Kichi character (3D-style, mirrors patient) ---------- */
 var charC=$("charCanvas"),cctx=charC.getContext("2d");
 function setCharTag(mirroring){
+  S.mirroring=!!mirroring;
   $("charTag").classList.toggle("mirror",!!mirroring);
-  $("charTagTxt").textContent=mirroring?"Dr.Kichi — unga movement mirror":"Dr.Kichi — demo movement";
+  var who="Dr.Kichi";
+  if(S.model3d&&modelState==="ready")who="Dr.Kichi 3D model";
+  else if(S.model3d&&modelState==="loading")who="3D model load aagudhu… drawn Dr.Kichi";
+  else if(S.model3d&&modelState==="failed")who="3D load aagala — drawn Dr.Kichi";
+  $("charTagTxt").textContent=who+(mirroring?" — unga movement mirror":" — demo movement");
 }
 function demoPose(t){
   var k=(Math.sin(t*0.00085-Math.PI/2)+1)/2,e=ex().id;
-  var p={head:[.5,.115],shL:[.37,.245],shR:[.63,.245],hipL:[.43,.52],hipR:[.57,.52],
-         kneeL:[.43,.745],kneeR:[.57,.745],ankL:[.43,.955],ankR:[.57,.955],
-         elL:[.325,.425],wrL:[.315,.59],elR:[.675,.425],wrR:[.685,.59],
+  var p={head:[.5,.13],shL:[.355,.26],shR:[.645,.26],hipL:[.435,.53],hipR:[.565,.53],
+         kneeL:[.435,.75],kneeR:[.565,.75],ankL:[.435,.955],ankR:[.565,.955],
+         elL:[.33,.41],wrL:[.325,.555],elR:[.67,.41],wrR:[.675,.555],
          z:{shL:0,shR:0,elL:0,elR:0,wrL:0,wrR:0,hipL:0,hipR:0,kneeL:0,kneeR:0,ankL:0,ankR:0}};
   if(e==="sh-flex"||e==="sh-abd"){
     var ang=(8+152*k)*Math.PI/180;
-    p.elR=[.63+Math.sin(ang)*.155,.245+Math.cos(ang)*.155];
+    p.elR=[.645+Math.sin(ang)*.155,.26+Math.cos(ang)*.155];
     p.wrR=[p.elR[0]+Math.sin(ang)*.14,p.elR[1]+Math.cos(ang)*.14];
   }else if(e==="el-flex"){
     var bend=k*2.25;
-    p.wrR=[.675-Math.sin(bend)*.15,.425-Math.cos(bend)*.15];
+    p.wrR=[.67-Math.sin(bend)*.145,.41-Math.cos(bend)*.145];
   }else if(e==="knee-flex"){
-    p.ankR=[.57+Math.sin(k*2.0)*.15,.745+Math.cos(k*2.0)*.21];
+    p.ankR=[.565+Math.sin(k*2.0)*.15,.75+Math.cos(k*2.0)*.205];
   }else if(e==="sts"){
     var drop=(1-k)*.165;
-    p.head=[.5,.115+drop];p.shL=[.395,.245+drop];p.shR=[.605,.245+drop];
-    p.hipL=[.44,.52+drop];p.hipR=[.56,.52+drop];
+    p.head=[.5,.13+drop];p.shL=[.38,.26+drop];p.shR=[.62,.26+drop];
+    p.hipL=[.44,.53+drop];p.hipR=[.56,.53+drop];
     p.kneeL=[.375,.73];p.kneeR=[.625,.73];
-    p.elL=[.315,.425+drop];p.wrL=[.30,.58+drop];p.elR=[.685,.425+drop];p.wrR=[.70,.58+drop];
+    p.elL=[.325,.41+drop];p.wrL=[.31,.555+drop];p.elR=[.675,.41+drop];p.wrR=[.69,.555+drop];
   }else if(e==="neck"){
     var tilt=(k-.5)*.15;
-    p.head=[.5+tilt,.115-Math.abs(tilt)*.22];
+    p.head=[.5+tilt,.13-Math.abs(tilt)*.22];
   }
   return p;
 }
@@ -1239,7 +1302,9 @@ function mirrorPose(lm){
   var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs);
   var minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
   var w=Math.max(.18,maxX-minX),h=Math.max(.35,maxY-minY);
-  function n(i){return[.5+(pts[i][0]-(minX+maxX)/2)/w*.72,.05+(pts[i][1]-minY)/h*.90]}
+  var sc=Math.min(.74/w,.90/h); /* ore scale rendu pakkamum — body proportion maaradhu */
+  function n(i){return[.5+(pts[i][0]-(minX+maxX)/2)*sc,
+                       .05+(pts[i][1]-minY)*sc+(.90-h*sc)/2]}
   function zz(i){return clamp(-(lm[i].z||0)*2.2,-1,1)} /* toward camera = nearer */
   return{head:n(0),shL:n(11),shR:n(12),elL:n(13),elR:n(14),wrL:n(15),wrR:n(16),
          hipL:n(23),hipR:n(24),kneeL:n(25),kneeR:n(26),ankL:n(27),ankR:n(28),toeL:n(31),toeR:n(32),
@@ -1249,7 +1314,9 @@ function mirrorPose(lm){
 function demoLandmarks(t){
   var p=demoPose(t),lm=[];
   for(var i=0;i<33;i++)lm.push({x:.5,y:.5,z:0,visibility:0});
-  function set(i,q){lm[i]={x:clamp(.5+(q[0]-.5)*1.28,.03,.97),y:q[1],z:0,visibility:1}}
+  var r=$("patient").getBoundingClientRect(),asp=r.width?r.height/r.width:0.6;
+  function set(i,q){lm[i]={x:clamp(.32+(q[0]-.5)*.95*Math.min(1,asp),.03,.97),
+                           y:.02+q[1]*.88,z:0,visibility:1}}
   set(0,p.head);set(11,p.shL);set(12,p.shR);set(13,p.elL);set(14,p.elR);
   set(15,p.wrL);set(16,p.wrR);set(19,p.wrL);set(20,p.wrR);
   set(23,p.hipL);set(24,p.hipR);set(25,p.kneeL);set(26,p.kneeR);
@@ -1257,7 +1324,8 @@ function demoLandmarks(t){
   return lm;
 }
 var charSmooth=null;
-function smoothCharPose(p){
+function smoothCharPose(p,dt){
+  var base=1-Math.exp(-(dt||16)/95); /* ~95ms glide: pose steps smooth aagum, lag theriyaadhu */
   var keys=["head","shL","shR","elL","elR","wrL","wrR","hipL","hipR","kneeL","kneeR","ankL","ankR","toeL","toeR"];
   if(!charSmooth){charSmooth={z:{}};keys.forEach(function(k){charSmooth[k]=p[k]?p[k].slice():null});
     Object.keys(p.z||{}).forEach(function(k){charSmooth.z[k]=p.z[k]});return charSmooth}
@@ -1265,16 +1333,25 @@ function smoothCharPose(p){
     if(!p[k])return;
     if(!charSmooth[k]){charSmooth[k]=p[k].slice();return}
     var d=Math.hypot(p[k][0]-charSmooth[k][0],p[k][1]-charSmooth[k][1]);
-    var a=d>0.25?0.85:0.42; /* snap on big change, glide on normal movement */
+    var a=d>0.28?Math.max(base,0.55):base;
     charSmooth[k][0]+=(p[k][0]-charSmooth[k][0])*a;
     charSmooth[k][1]+=(p[k][1]-charSmooth[k][1])*a;
   });
   Object.keys(p.z||{}).forEach(function(k){
-    charSmooth.z[k]=(charSmooth.z[k]||0)+((p.z[k]||0)-(charSmooth.z[k]||0))*0.42});
+    charSmooth.z[k]=(charSmooth.z[k]||0)+((p.z[k]||0)-(charSmooth.z[k]||0))*base});
   return charSmooth;
 }
-function drawCharacter(t){
-  var dpr=Math.min(2,window.devicePixelRatio||1);
+function getCharPose(t,dt){
+  var mirroring=!!(S.camOn&&S.landmarks);
+  var rawPose=mirroring?mirrorPose(S.landmarks):demoPose(t);
+  if(!rawPose.toeL)rawPose.toeL=[rawPose.ankL[0]-0.025,rawPose.ankL[1]+0.018];
+  if(!rawPose.toeR)rawPose.toeR=[rawPose.ankR[0]+0.025,rawPose.ankR[1]+0.018];
+  var p=smoothCharPose(rawPose,dt);
+  setCharTag(mirroring);
+  return{p:p,mirroring:mirroring};
+}
+function drawCharacter(t,dt,poseData){
+  var dpr=Math.min(1.5,window.devicePixelRatio||1);
   var cw=charC.clientWidth,ch=charC.clientHeight;
   if(!cw||!ch)return;
   if(charC.width!==Math.round(cw*dpr)||charC.height!==Math.round(ch*dpr)){
@@ -1283,84 +1360,19 @@ function drawCharacter(t){
   var W=charC.width,H=charC.height;
   cctx.clearRect(0,0,W,H);
 
-  /* ---- detailed gym backdrop ---- */
-  var bg=cctx.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,"#cfe7ec");bg.addColorStop(0.44,"#eef4ec");
-  bg.addColorStop(0.46,"#d8c3a5");bg.addColorStop(1,"#9a7c5c");
-  cctx.fillStyle=bg;cctx.fillRect(0,0,W,H);
-  /* tall windows with daylight + distant buildings */
-  for(var wi=0;wi<3;wi++){
-    var wx=W*(0.045+wi*0.325),wy=H*0.035,ww=W*0.27,wh=H*0.40;
-    var wg=cctx.createLinearGradient(wx,wy,wx,wy+wh);
-    wg.addColorStop(0,"#fdf6dd");wg.addColorStop(0.55,"#cfe9ef");wg.addColorStop(1,"#a9c8c4");
-    cctx.fillStyle=wg;cctx.fillRect(wx,wy,ww,wh);
-    cctx.fillStyle="rgba(120,150,155,.35)";
-    cctx.fillRect(wx+ww*0.08,wy+wh*0.42,ww*0.20,wh*0.58);
-    cctx.fillRect(wx+ww*0.55,wy+wh*0.30,ww*0.26,wh*0.70);
-    cctx.fillStyle="rgba(90,140,110,.4)";
-    cctx.beginPath();cctx.ellipse(wx+ww*0.78,wy+wh*0.88,ww*0.30,wh*0.16,0,0,7);cctx.fill();
-    cctx.strokeStyle="rgba(70,95,100,.75)";cctx.lineWidth=Math.max(2,W*0.008);
-    cctx.strokeRect(wx,wy,ww,wh);
-    cctx.lineWidth=Math.max(1.2,W*0.004);
-    cctx.beginPath();cctx.moveTo(wx+ww/2,wy);cctx.lineTo(wx+ww/2,wy+wh);
-    cctx.moveTo(wx,wy+wh*0.5);cctx.lineTo(wx+ww,wy+wh*0.5);cctx.stroke();
-    cctx.fillStyle="rgba(255,255,255,.20)";
-    cctx.beginPath();cctx.moveTo(wx,wy+wh);cctx.lineTo(wx+ww*0.45,wy);
-    cctx.lineTo(wx+ww*0.72,wy);cctx.lineTo(wx+ww*0.25,wy+wh);cctx.closePath();cctx.fill();
-  }
-  /* ceiling light bars */
-  cctx.fillStyle="rgba(255,252,230,.9)";
-  [0.16,0.5,0.84].forEach(function(fx){
-    cctx.beginPath();
-    if(cctx.roundRect)cctx.roundRect(W*fx-W*0.11,H*0.012,W*0.22,Math.max(3,H*0.008),4);
-    else cctx.rect(W*fx-W*0.11,H*0.012,W*0.22,Math.max(3,H*0.008));
-    cctx.fill();
-  });
-  /* treadmill silhouettes, soft in the back */
-  function treadmill(cx,scale,alpha){
-    cctx.save();cctx.translate(cx,H*0.462);cctx.scale(scale,scale);
-    cctx.fillStyle="rgba(45,55,60,"+alpha+")";
-    cctx.beginPath(); /* belt */
-    if(cctx.roundRect)cctx.roundRect(-W*0.13,-H*0.012,W*0.26,H*0.016,6);else cctx.rect(-W*0.13,-H*0.012,W*0.26,H*0.016);
-    cctx.fill();
-    cctx.fillRect(-W*0.125,-H*0.105,W*0.016,H*0.10); /* post */
-    cctx.beginPath(); /* console */
-    if(cctx.roundRect)cctx.roundRect(-W*0.155,-H*0.135,W*0.085,H*0.038,5);else cctx.rect(-W*0.155,-H*0.135,W*0.085,H*0.038);
-    cctx.fill();
-    cctx.strokeStyle="rgba(45,55,60,"+alpha+")";cctx.lineWidth=Math.max(2,W*0.007);
-    cctx.beginPath();cctx.moveTo(-W*0.115,-H*0.10);cctx.lineTo(W*0.02,-H*0.075);cctx.stroke();
-    cctx.restore();
-  }
-  treadmill(W*0.16,0.85,0.34);treadmill(W*0.86,0.95,0.30);
-  /* wooden floor: perspective planks + sheen */
-  cctx.strokeStyle="rgba(110,80,50,.35)";cctx.lineWidth=Math.max(1,W*0.003);
-  for(var fi=0;fi<=6;fi++){
-    cctx.beginPath();cctx.moveTo(W*(0.5+(fi-3)*0.10),H*0.462);
-    cctx.lineTo(W*(0.5+(fi-3)*0.30),H);cctx.stroke();
-  }
-  [0.52,0.60,0.70,0.83].forEach(function(fy){
-    cctx.beginPath();cctx.moveTo(0,H*fy);cctx.lineTo(W,H*fy);cctx.stroke();
-  });
-  var sheen=cctx.createRadialGradient(W/2,H*0.72,10,W/2,H*0.72,W*0.55);
-  sheen.addColorStop(0,"rgba(255,246,220,.35)");sheen.addColorStop(1,"rgba(255,246,220,0)");
-  cctx.fillStyle=sheen;cctx.fillRect(0,H*0.46,W,H*0.54);
-
-  var mirroring=!!(S.camOn&&S.landmarks);
-  var rawPose=mirroring?mirrorPose(S.landmarks):demoPose(t);
-  if(!rawPose.toeL)rawPose.toeL=[rawPose.ankL[0]-0.025,rawPose.ankL[1]+0.018];
-  if(!rawPose.toeR)rawPose.toeR=[rawPose.ankR[0]+0.025,rawPose.ankR[1]+0.018];
-  var p=smoothCharPose(rawPose);
-  setCharTag(mirroring);
+  /* NO separate background — canvas transparent, model stands inside the
+     live camera scene (setup screen-la page mela nikkum) */
+  var p=poseData.p;
 
   /* coordinate mapping — keep real body proportions */
   var bboxPts=[p.head,p.shL,p.shR,p.elL,p.elR,p.wrL,p.wrR,p.hipL,p.hipR,p.kneeL,p.kneeR,p.ankL,p.ankR,p.toeL,p.toeR];
   var bx0=Math.min.apply(null,bboxPts.map(function(q){return q[0]}))-0.075;
   var bx1=Math.max.apply(null,bboxPts.map(function(q){return q[0]}))+0.075;
   var by0=Math.min.apply(null,bboxPts.map(function(q){return q[1]}))-0.105;
-  var by1=Math.max.apply(null,bboxPts.map(function(q){return q[1]}))+0.05;
+  var by1=Math.max.apply(null,bboxPts.map(function(q){return q[1]}))+0.10;
   var bboxW=Math.max(0.54,bx1-bx0),bboxH=Math.max(1.0,by1-by0);
-  var yScale=Math.min(H*0.97/bboxH,W*3.0);
-  var xScale=Math.min(yScale*0.84,W*0.96/bboxW);
+  var yScale=Math.min(H*0.97/bboxH,W*1.80/bboxH);
+  var xScale=Math.min(yScale,W*0.96/bboxW);
   var bcx=(bx0+bx1)/2,bcy=(by0+by1)/2;
   var top=H/2-bcy*yScale;
   function X(q){return W/2+(q[0]-bcx)*xScale}
@@ -1378,18 +1390,17 @@ function drawCharacter(t){
   var breathe=1+Math.sin(t*0.0016)*0.012;
 
   /* palette */
-  var SKIN={d:"#b96f45",m:"#e2a173",l:"#ffd9b8"};
-  var CLOTH={d:"#101216",m:"#262a31",l:"#4b525d"};
-  var CLOTH_FAR={d:"#0a0b0e",m:"#191c21",l:"#333943"};
+  var SKIN={d:"#a55f38",m:"#d98e5f",l:"#f2c49b"};
+  var CLOTH={d:"#0a4a44",m:"#0f766e",l:"#2aa198"};
+  var CLOTH_FAR={d:"#07332f",m:"#0b5a54",l:"#1d7a72"};
+  var LEG={d:"#1c2733",m:"#2b3a4a",l:"#46586c"};
+  var LEG_FAR={d:"#141c26",m:"#202c3a",l:"#35465a"};
   var HAIR={d:"#1c110a",m:"#33200f",l:"#6b4526"};
 
   /* tapered, shaded limb segment with fabric folds */
   function capsule(a,b,w1,w2,pal,folds,foldAlpha){
     var A=P(a),B=P(b),dir=norm(sub(B,A)),n=perp(dir);
-    var g=cctx.createLinearGradient(add(A,mul(n,-w1*0.6))[0],add(A,mul(n,-w1*0.6))[1],
-                                   add(A,mul(n,w1*0.6))[0],add(A,mul(n,w1*0.6))[1]);
-    g.addColorStop(0,pal.l);g.addColorStop(0.38,pal.m);g.addColorStop(1,pal.d);
-    cctx.fillStyle=g;
+    cctx.fillStyle=pal.m; /* flat fill + light/shadow edges below = fast, still shaded */
     cctx.beginPath();
     cctx.moveTo(add(A,mul(n,w1/2))[0],add(A,mul(n,w1/2))[1]);
     cctx.lineTo(add(B,mul(n,w2/2))[0],add(B,mul(n,w2/2))[1]);
@@ -1443,7 +1454,7 @@ function drawCharacter(t){
   var footMid=[(ankLp[0]+ankRp[0])/2,Math.max(ankLp[1],ankRp[1])+shW*0.16];
   var shadowW=Math.abs(ankRp[0]-ankLp[0])/2+shW*0.55;
   for(var si=3;si>=1;si--)
-    ellipseAt(footMid,shadowW*si/3,shW*0.13*si/3,0,"rgba(60,40,25,"+(0.10+ (3-si)*0.05)+")");
+    ellipseAt(footMid,shadowW*si/3,shW*0.13*si/3,0,"rgba(0,0,0,"+(0.16+(3-si)*0.07)+")");
   var refl=cctx.createLinearGradient(0,footMid[1],0,footMid[1]+shW*0.9);
   refl.addColorStop(0,"rgba(40,35,35,.16)");refl.addColorStop(1,"rgba(40,35,35,0)");
   ellipseAt([footMid[0],footMid[1]+shW*0.34],shadowW*0.8,shW*0.42,0,refl);
@@ -1452,7 +1463,7 @@ function drawCharacter(t){
   function hand(side,near){
     var wr=side==="L"?p.wrL:p.wrR,el=side==="L"?p.elL:p.elR;
     var Wp=P(wr),Ep=P(el),dir=norm(sub(Wp,Ep)),n=perp(dir);
-    var palmL=shW*0.235,palmW=shW*0.105;
+    var palmL=shW*0.20,palmW=shW*0.092;
     var base=add(Wp,mul(dir,palmL*0.55));
     var inward=side==="L"?1:-1;
     /* fingers (behind palm edge) */
@@ -1550,20 +1561,19 @@ function drawCharacter(t){
     var sh=side==="L"?p.shL:p.shR,el=side==="L"?p.elL:p.elR,wr=side==="L"?p.wrL:p.wrR;
     var pal=near?CLOTH:CLOTH_FAR;
     var zm=1+((side==="L"?z.elL:z.elR)||0)*0.10;
-    capsule(sh,el,shW*0.255*zm,shW*0.20*zm,pal,2,0.26);          /* upper sleeve */
-    capsule(el,wr,shW*0.195*zm,shW*0.145*zm,pal,2,0.26);          /* forearm sleeve */
-    /* elbow crease + wrist cuff ribbing */
-    var cuffA=lerp(el,wr,0.86);
-    capsule(cuffA,wr,shW*0.155*zm,shW*0.15*zm,near?CLOTH_FAR:CLOTH,0);
+    var sleeveEnd=lerp(sh,el,0.46);
+    capsule(sh,el,shW*0.23*zm,shW*0.17*zm,SKIN,0);               /* bare upper arm */
+    capsule(el,wr,shW*0.165*zm,shW*0.12*zm,SKIN,0);               /* bare forearm */
+    capsule(sh,sleeveEnd,shW*0.26*zm,shW*0.23*zm,pal,1,0.22);    /* short sleeve */
     hand(side,near);
-    softBall(P(sh),shW*0.118,pal);                                  /* shoulder cap */
+    softBall(P(sh),shW*0.105,pal);                                  /* shoulder cap */
   }
   function leg(side,near){
     var hip=side==="L"?p.hipL:p.hipR,knee=side==="L"?p.kneeL:p.kneeR,ank=side==="L"?p.ankL:p.ankR;
-    var pal=near?CLOTH:CLOTH_FAR;
+    var pal=near?LEG:LEG_FAR;
     var zm=1+((side==="L"?z.kneeL:z.kneeR)||0)*0.08;
-    capsule(hip,knee,shW*0.36*zm,shW*0.255*zm,pal,2,0.20);         /* jogger thigh */
-    capsule(knee,ank,shW*0.27*zm,shW*0.185*zm,pal,2,0.20);         /* jogger calf */
+    capsule(hip,knee,shW*0.34*zm,shW*0.235*zm,pal,1,0.18);        /* legging thigh */
+    capsule(knee,ank,shW*0.245*zm,shW*0.16*zm,pal,1,0.18);        /* legging calf */
     /* pocket seam near hip */
     var hipP=P(hip),kneeP=P(knee),dir=norm(sub(kneeP,hipP)),n=perp(dir);
     var out=side==="L"?-1:1;
@@ -1576,7 +1586,7 @@ function drawCharacter(t){
     cctx.stroke();
     /* elastic ankle cuff + ribs */
     var cuffA=lerp(knee,ank,0.88);
-    capsule(cuffA,ank,shW*0.20*zm,shW*0.19*zm,near?CLOTH_FAR:CLOTH,0);
+    capsule(cuffA,ank,shW*0.165*zm,shW*0.155*zm,near?LEG_FAR:LEG,0);
     var cA=P(cuffA),aA=P(ank),cd=norm(sub(aA,cA)),cn=perp(cd);
     cctx.strokeStyle="rgba(255,255,255,.16)";cctx.lineWidth=Math.max(0.8,shW*0.010);
     for(var i=1;i<=3;i++){
@@ -1599,7 +1609,7 @@ function drawCharacter(t){
   var spineDir=norm(sub(hipP2,neckP)),spineN=perp(spineDir);
   var halfSh=shW/2;
   function torsoHalf(tt){
-    var prof=[[0,0.98],[0.16,0.94*breathe],[0.38,0.80],[0.55,0.74],[0.72,0.84],[0.90,0.94],[1.08,0.90]];
+    var prof=[[0,0.98],[0.16,0.95*breathe],[0.38,0.84],[0.55,0.79],[0.72,0.87],[0.90,0.96],[1.08,0.92]];
     for(var i=1;i<prof.length;i++){
       if(tt<=prof[i][0]){
         var k=(tt-prof[i-1][0])/(prof[i][0]-prof[i-1][0]);
@@ -1641,7 +1651,7 @@ function drawCharacter(t){
     return g;
   }
   torsoShape(0,1.02,torsoGrad(SKIN));                       /* skin base */
-  torsoShape(0.66,1.10,torsoGrad(CLOTH));                   /* jogger hips */
+  torsoShape(0.66,1.10,torsoGrad(LEG));                     /* legging hips */
   torsoShape(0,0.54,torsoGrad(CLOTH));                      /* crop top */
   /* bust shading + top fabric folds */
   [-1,1].forEach(function(sd){
@@ -1685,9 +1695,9 @@ function drawCharacter(t){
   var navel=lerp(neckP,hipP2,0.625);
   ellipseAt(navel,shW*0.016,shW*0.026,0,"rgba(130,70,40,.65)");
   /* jogger waistband, ribbing, drawstring */
-  torsoShape(0.66,0.745,torsoGrad(CLOTH_FAR),1.01);
+  torsoShape(0.66,0.745,torsoGrad(LEG_FAR),1.01);
   cctx.strokeStyle="rgba(255,255,255,.14)";cctx.lineWidth=Math.max(0.8,shW*0.009);
-  for(var ri=-6;ri<=6;ri++){
+  for(var ri=-6;ri<=6;ri+=2){
     var rc=lerp(neckP,hipP2,0.70);
     var r1=add(add(rc,mul(spineN,ri*halfSh*0.13)),mul(spineDir,-shW*0.035));
     var r2=add(add(rc,mul(spineN,ri*halfSh*0.13)),mul(spineDir,shW*0.035));
@@ -1729,7 +1739,7 @@ function drawCharacter(t){
   cctx.save();cctx.translate(headC[0],headC[1]);cctx.rotate(tilt*0.6);
 
   /* ponytail: filled tapered shape + strands */
-  var ptBase=[faceW*0.58,-hr*0.78],ptTip=[faceW*1.30+sway,hr*1.72];
+  var ptBase=[faceW*0.58,-hr*0.78],ptTip=[faceW*1.42+sway,hr*1.80];
   var ptg=cctx.createLinearGradient(ptBase[0],ptBase[1],ptTip[0],ptTip[1]);
   ptg.addColorStop(0,HAIR.m);ptg.addColorStop(1,HAIR.d);
   cctx.fillStyle=ptg;cctx.beginPath();
@@ -1738,8 +1748,8 @@ function drawCharacter(t){
   cctx.quadraticCurveTo(faceW*0.78+sway*0.4,hr*0.75,ptBase[0]+faceW*0.05,ptBase[1]+hr*0.34);
   cctx.quadraticCurveTo(ptBase[0]-faceW*0.34,ptBase[1]+hr*0.10,ptBase[0]-faceW*0.30,ptBase[1]-hr*0.10);
   cctx.closePath();cctx.fill();
-  for(var psi=0;psi<8;psi++){
-    var pk=psi/7;
+  for(var psi=0;psi<5;psi++){
+    var pk=psi/4;
     cctx.strokeStyle=psi%3===0?"rgba(150,100,60,.55)":"rgba(0,0,0,.35)";
     cctx.lineWidth=Math.max(0.8,hr*0.022);
     cctx.beginPath();
@@ -1752,7 +1762,7 @@ function drawCharacter(t){
   var bhg=cctx.createRadialGradient(-faceW*0.3,-hr*0.5,hr*0.2,0,-hr*0.1,hr*1.25);
   bhg.addColorStop(0,HAIR.l);bhg.addColorStop(0.5,HAIR.m);bhg.addColorStop(1,HAIR.d);
   cctx.fillStyle=bhg;cctx.beginPath();
-  cctx.ellipse(0,-hr*0.08,faceW*1.10,hr*1.04,0,0,7);cctx.fill();
+  cctx.ellipse(0,-hr*0.08,faceW*1.16,hr*1.06,0,0,7);cctx.fill();
 
   /* ears + earring */
   [-1,1].forEach(function(sd){
@@ -1797,8 +1807,8 @@ function drawCharacter(t){
   cctx.quadraticCurveTo(-faceW*0.45,-hr*0.70,-faceW*0.72,-hr*0.42);
   cctx.quadraticCurveTo(-faceW*0.94,-hr*0.10,-faceW*1.02,hr*0.30);
   cctx.closePath();cctx.fill();
-  for(var hsi=0;hsi<11;hsi++){
-    var hk=hsi/10,hsd=hk<0.5?-1:1;
+  for(var hsi=0;hsi<7;hsi++){
+    var hk=hsi/6,hsd=hk<0.5?-1:1;
     cctx.strokeStyle=hsi%3===0?"rgba(170,115,70,.6)":"rgba(0,0,0,.38)";
     cctx.lineWidth=Math.max(0.7,hr*0.018);
     cctx.beginPath();
@@ -1833,7 +1843,7 @@ function drawCharacter(t){
   });
   /* eyes: white, iris, pupil, lashes, crease */
   [-1,1].forEach(function(sd){
-    var exx=sd*faceW*0.39,ey=hr*0.015,ew=faceW*0.235,eh=hr*0.10*blink;
+    var exx=sd*faceW*0.39,ey=hr*0.015,ew=faceW*0.205,eh=hr*0.088*blink;
     ellipseAt([exx,ey-hr*0.055],ew*1.05,hr*0.075,0,"rgba(190,120,90,.18)"); /* socket */
     if(blink<0.5){
       cctx.strokeStyle="#241611";cctx.lineWidth=Math.max(1.4,hr*0.035);cctx.lineCap="round";
@@ -1859,11 +1869,11 @@ function drawCharacter(t){
       cctx.beginPath();cctx.moveTo(exx-ew,ey+hr*0.008);
       cctx.quadraticCurveTo(exx,ey-eh*1.62,exx+ew,ey);
       cctx.lineTo(exx+sd*ew*1.18,ey-hr*0.045);cctx.stroke();
-      for(var li=0;li<5;li++){
-        var lx2=exx-ew*0.8+li*ew*0.4;
+      for(var li=0;li<3;li++){
+        var lx2=exx-ew*0.6+li*ew*0.6;
         cctx.lineWidth=Math.max(0.8,hr*0.018);
         cctx.beginPath();cctx.moveTo(lx2,ey-eh*(1.25-Math.abs(li-2)*0.22));
-        cctx.lineTo(lx2+(li-2)*ew*0.10,ey-eh*(1.75-Math.abs(li-2)*0.22));cctx.stroke();
+        cctx.lineTo(lx2+(li-1)*ew*0.10,ey-eh*(1.6-Math.abs(li-1)*0.22));cctx.stroke();
       }
       cctx.strokeStyle="rgba(120,70,45,.55)";cctx.lineWidth=Math.max(0.8,hr*0.018);
       cctx.beginPath();cctx.moveTo(exx-ew*0.85,ey+hr*0.02);
@@ -1888,7 +1898,7 @@ function drawCharacter(t){
   });
   ellipseAt([0,hr*0.50],faceW*0.20,hr*0.035,0,"rgba(150,85,50,.18)");
   /* lips: gentle smile with teeth */
-  var ly=hr*0.635,lw=faceW*0.35;
+  var ly=hr*0.635,lw=faceW*0.30;
   cctx.fillStyle="#fff7ec";cctx.beginPath();
   cctx.moveTo(-lw*0.72,ly);
   cctx.quadraticCurveTo(0,ly+hr*0.105,lw*0.72,ly);
@@ -1917,7 +1927,7 @@ function drawCharacter(t){
     cctx.beginPath();cctx.moveTo(sd*lw*1.12,ly-hr*0.06);
     cctx.quadraticCurveTo(sd*lw*1.30,ly+hr*0.03,sd*lw*1.14,ly+hr*0.11);cctx.stroke();
     var bl=cctx.createRadialGradient(sd*faceW*0.62,hr*0.40,1,sd*faceW*0.62,hr*0.40,faceW*0.34);
-    bl.addColorStop(0,"rgba(244,130,115,.42)");bl.addColorStop(1,"rgba(244,130,115,0)");
+    bl.addColorStop(0,"rgba(244,130,115,.24)");bl.addColorStop(1,"rgba(244,130,115,0)");
     ellipseAt([sd*faceW*0.62,hr*0.40],faceW*0.34,hr*0.17,sd*0.25,bl);
   });
   cctx.restore();
@@ -1932,8 +1942,12 @@ function drawCharacter(t){
   cctx.strokeStyle="rgba(255,255,255,.75)";cctx.lineWidth=Math.max(1,shW*0.010);
   cctx.beginPath();cctx.arc(sel[0],sel[1],shW*(0.135+Math.sin(t*0.006)*0.012),0,7);cctx.stroke();
 }
+var lastTickT=0;
 function tick(t){
-  drawCharacter(t||0);
+  t=t||0;
+  var dt=lastTickT?Math.min(50,t-lastTickT):16;lastTickT=t;
+  var poseData=getCharPose(t,dt);
+  if(!renderModel3D(poseData,t,dt))drawCharacter(t,dt,poseData);
   if(S.demo&&S.inApp){
     countFps();S.confidence=null;
     S.landmarks=demoLandmarks(t||0);
@@ -1958,7 +1972,7 @@ $("charSideBtn").onclick=function(){
 };
 $("fsBtn").onclick=function(){
   if(document.fullscreenElement)document.exitFullscreen();
-  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+  else goLandscape();
 };
 $("tvBtn").onclick=function(){
   var on=document.body.classList.toggle("tv");
@@ -1967,8 +1981,7 @@ $("tvBtn").onclick=function(){
   if(on){
     setFeedback("<b>TV mode on pa.</b> Cast / HDMI-la TV connect pannunga — ROM + reps perusa theriyum.","green",4000);
     speak("டிவி மோட் ஆன் ஆயிடுச்சு பா.",true);
-    if(document.documentElement.requestFullscreen&&!document.fullscreenElement)
-      document.documentElement.requestFullscreen().catch(function(){});
+    if(!document.fullscreenElement)goLandscape();
   }
 };
 
@@ -1993,7 +2006,7 @@ $("rxApply").onclick=function(){
   S.rx.sets=clampNum("rxSets",1,10,3);
   S.rx.hold=clampNum("rxHold",0,30,3);
   S.set=1;S.reps=0;S.totalReps=0;S.goodReps=0;S.attempts=0;S.phase="wait";S.peak=0;S.milestones={};S.noReps=0;S.samples=[];S.firstPeak=null;S.bestPeak=null;S.partialArmed=false;S.segKey="";
-  syncSideUI();syncHud();closeDrawer();
+  syncSideUI();syncHud();closeDrawer();startSession();
   setFeedback("<b>Prescription ready:</b> "+ex().name+" · "+jointLabel()+" · Target "+S.rx.angle+"° · "+
     S.rx.reps+" reps × "+S.rx.sets+" sets · "+S.rx.hold+"s hold.","green",4500);
   speak("பிரிஸ்கிரிப்ஷன் ரெடி பா. "+S.rx.reps+" ரெப், "+S.rx.sets+" செட்.",true);
@@ -2068,9 +2081,348 @@ $("copyBtn").onclick=function(){
   else done();
 };
 
+/* ---------- 3D GLB model (neat physio dress, mirrors patient, drawn fallback) ---------- */
+var modelState="idle"; /* idle | loading | ready | failed */
+var mRenderer=null,mScene=null,mCamera=null,mRoot=null,mShadow=null,mRing=null;
+var mBones={},mRest={},mRestBasis={},mSizeKey="",mRestAnkleY=0.09,mShiftY=0,mShiftX=0;
+var BONE_CHILD={Hips:"Spine",Spine:"Spine1",Spine1:"Spine2",Spine2:"Neck",Neck:"Head",Head:"HeadTop_End",
+  LeftShoulder:"LeftArm",LeftArm:"LeftForeArm",LeftForeArm:"LeftHand",
+  RightShoulder:"RightArm",RightArm:"RightForeArm",RightForeArm:"RightHand",
+  LeftUpLeg:"LeftLeg",LeftLeg:"LeftFoot",LeftFoot:"LeftToeBase",
+  RightUpLeg:"RightLeg",RightLeg:"RightFoot",RightFoot:"RightToeBase"};
+var JOINT_BONE={shoulder:"Arm",elbow:"ForeArm",wrist:"Hand",hip:"UpLeg",knee:"Leg",ankle:"Foot"};
+
+function syncModelBtns(){
+  var label=!S.model3d?"🧍 3D model: OFF — drawn model":
+    modelState==="failed"?"🧍 3D model load aagala — retry pannunga":
+    modelState==="loading"?"🧍 3D model load aagudhu…":"🧍 3D model: ON (neat physio dress)";
+  $("modelBtn").textContent=label;
+  $("modelBtn").setAttribute("aria-pressed",S.model3d?"true":"false");
+  $("modelBtnSetup").textContent=S.model3d?"🧍 3D model: ON":"🧍 3D model: OFF";
+  $("modelBtnSetup").setAttribute("aria-pressed",S.model3d?"true":"false");
+}
+function failModel(){
+  modelState="failed";syncModelBtns();setCharTag(S.mirroring);
+  $("modelNote").textContent="3D model load aagala pa — drawn Dr.Kichi dhaan ippo mirror pannuva. "+
+    "Zip-la index.html-oda assets folder-um serthu deploy pannunga, approm Settings-la 3D model retry pannunga.";
+}
+function toggleModel(){
+  S.model3d=!S.model3d;
+  if(S.model3d){if(modelState==="failed")modelState="idle";initModel3D()}
+  syncModelBtns();setCharTag(S.mirroring);
+  if(S.inApp)setFeedback(S.model3d?"<b>3D model ON pa.</b> Neat physio dress-oda unga movement mirror pannum.":
+    "<b>Drawn Dr.Kichi pa.</b> 3D model off panniyachu.","",3000);
+}
+$("modelBtn").onclick=toggleModel;
+$("modelBtnSetup").onclick=toggleModel;
+
+function radialTexture(inner,outer,ring){
+  var c=document.createElement("canvas");c.width=c.height=256;
+  var g=c.getContext("2d");
+  if(ring){
+    g.strokeStyle="rgba(255,194,77,.98)";g.lineWidth=17;
+    g.beginPath();g.arc(128,128,96,0,7);g.stroke();
+    g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=6;
+    g.beginPath();g.arc(128,128,112,0,7);g.stroke();
+  }else{
+    var gr=g.createRadialGradient(128,128,8,128,128,126);
+    gr.addColorStop(0,inner);gr.addColorStop(1,outer);
+    g.fillStyle=gr;g.fillRect(0,0,256,256);
+  }
+  var tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx;
+}
+function initModel3D(){
+  if(modelState==="loading"||modelState==="ready")return;
+  if(typeof THREE==="undefined"||!THREE.GLTFLoader){failModel();return}
+  modelState="loading";syncModelBtns();setCharTag(S.mirroring);
+  try{
+    if(!mRenderer){
+      mRenderer=new THREE.WebGLRenderer({canvas:$("modelCanvas"),alpha:true,antialias:true});
+      mRenderer.setClearColor(0x000000,0); /* transparent — model live camera-kullaye nikkanum */
+      mRenderer.outputColorSpace=THREE.SRGBColorSpace;
+      mRenderer.toneMapping=THREE.ACESFilmicToneMapping;
+      mRenderer.toneMappingExposure=1.0;
+      mScene=new THREE.Scene();
+      mCamera=new THREE.PerspectiveCamera(32,0.6,0.1,30);
+      mCamera.position.set(0,0.94,4.4);mCamera.lookAt(0,0.88,0);
+      try{
+        var pm=new THREE.PMREMGenerator(mRenderer);
+        mScene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;
+      }catch(e){}
+      mScene.add(new THREE.HemisphereLight(0xeafff5,0x1c2b33,0.8));
+      var key=new THREE.DirectionalLight(0xffffff,1.45);key.position.set(2.2,3.4,3.2);mScene.add(key);
+      var rim=new THREE.DirectionalLight(0x2ee6a8,0.85);rim.position.set(-2.6,1.9,-2.2);mScene.add(rim);
+      var fill=new THREE.DirectionalLight(0xbfe9ff,0.4);fill.position.set(-2.2,1.2,3);mScene.add(fill);
+      mShadow=new THREE.Mesh(new THREE.PlaneGeometry(1.15,0.46),
+        new THREE.MeshBasicMaterial({map:radialTexture("rgba(0,0,0,.52)","rgba(0,0,0,0)"),
+          transparent:true,depthWrite:false}));
+      mShadow.rotation.x=-Math.PI/2;mShadow.position.y=0.012;mScene.add(mShadow);
+      mRing=new THREE.Sprite(new THREE.SpriteMaterial({map:radialTexture(null,null,true),
+        transparent:true,depthTest:false}));
+      mRing.scale.set(0.17,0.17,1);mRing.renderOrder=10;mScene.add(mRing);
+    }
+    new THREE.GLTFLoader().load("assets/dr-kichi-model.glb",onModelLoaded,undefined,
+      function(){failModel()});
+  }catch(e){failModel()}
+}
+function addPhysioDress(model){
+  /* neat physio dress: model body mela fitted teal shirt + slate track pants
+     (same skeleton, skin weights copy — movement-oda serndhu move aagum) */
+  var src=null;
+  model.traverse(function(o){
+    if(o.isSkinnedMesh&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.skinIndex){
+      if(!src||o.geometry.attributes.position.count>src.geometry.attributes.position.count)src=o;
+    }
+  });
+  if(!src||!src.geometry.index)return false;
+  var geo=src.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;
+  geo.computeBoundingBox();
+  var bb=geo.boundingBox,height=Math.max(0.001,bb.max.y-bb.min.y),count=pos.count;
+  function yn(i){return(pos.getY(i)-bb.min.y)/height}
+  function xn(i){return pos.getX(i)/height}
+  function sstep(a,b,v){var k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k)}
+  function dressMesh(offset,colorFn,keepFn,alphaFn){
+    var p2=new Float32Array(count*3),col=new Float32Array(count*4),c=new THREE.Color();
+    for(var i=0;i<count;i++){
+      p2[i*3]=pos.getX(i)+nor.getX(i)*offset;
+      p2[i*3+1]=pos.getY(i)+nor.getY(i)*offset;
+      p2[i*3+2]=pos.getZ(i)+nor.getZ(i)*offset;
+      colorFn(yn(i),xn(i),c,nor.getY(i),nor.getZ(i));
+      col[i*4]=c.r;col[i*4+1]=c.g;col[i*4+2]=c.b;
+      col[i*4+3]=alphaFn?alphaFn(yn(i),xn(i)):1; /* soft fabric edge, torn look illa */
+    }
+    var idx=geo.index.array,keep=[];
+    for(var t=0;t<idx.length;t+=3){
+      var a=idx[t],b=idx[t+1],d=idx[t+2];
+      var cy=(yn(a)+yn(b)+yn(d))/3,cx=(xn(a)+xn(b)+xn(d))/3;
+      if(keepFn(cy,cx))keep.push(a,b,d);
+    }
+    if(keep.length<300)return null;
+    var g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.BufferAttribute(p2,3));
+    g.setAttribute("normal",geo.attributes.normal);
+    g.setAttribute("skinIndex",geo.attributes.skinIndex);
+    g.setAttribute("skinWeight",geo.attributes.skinWeight);
+    g.setAttribute("color",new THREE.BufferAttribute(col,4));
+    g.setIndex(keep);
+    var mesh=new THREE.SkinnedMesh(g,new THREE.MeshStandardMaterial({
+      vertexColors:true,transparent:true,depthWrite:false,roughness:0.95,metalness:0,
+      side:THREE.FrontSide,envMapIntensity:0.1}));
+    mesh.frustumCulled=false;mesh.renderOrder=2;
+    mesh.position.copy(src.position);mesh.quaternion.copy(src.quaternion);mesh.scale.copy(src.scale);
+    src.parent.add(mesh);
+    mesh.bind(src.skeleton,src.bindMatrix);
+    return mesh;
+  }
+  var shirt=dressMesh(0.0075,function(y,x,c){
+      if(y<0.562)c.set(0x084f47);                 /* hem band */
+      else if(y>0.805)c.set(0x073f39);            /* collar */
+      else if(y>0.735&&y<0.75&&Math.abs(x)<0.165)c.set(0x0a5a50); /* chest stripe */
+      else if(Math.abs(x)>0.165)c.set(0x09594f);  /* short sleeves */
+      else c.set(0x0b6e63);                       /* teal physio shirt */
+    },function(y,x){
+      return y>0.522&&y<0.858&&Math.abs(x)<0.265&&(Math.abs(x)<0.18||y>0.678);
+    },function(y,x){
+      var ax=Math.abs(x),a=sstep(0.532,0.55,y)*(1-sstep(0.83,0.848,y));
+      var sleeve=sstep(0.158,0.178,ax);
+      a*=(1-sleeve)+sleeve*sstep(0.692,0.704,y);
+      a*=1-sstep(0.24,0.255,ax);
+      var neckD=(x/0.078)*(x/0.078)+((y-0.848)/0.052)*((y-0.848)/0.052);
+      a*=sstep(0.5,1.05,neckD);
+      return a;
+    });
+  var pants=dressMesh(0.0065,function(y,x,c){
+      if(y>0.545)c.set(0x073f39);                 /* waistband */
+      else if(y<0.098)c.set(0x1b2839);            /* ankle cuff */
+      else if(Math.abs(x)>0.122&&Math.abs(x)<0.138)c.set(0x1d7a72); /* side stripe */
+      else c.set(0x24344c);                       /* slate track pants */
+    },function(y,x){
+      return y>0.046&&y<0.60&&Math.abs(x)<0.19;
+    },function(y,x){
+      return sstep(0.06,0.07,y)*(1-sstep(0.578,0.59,y))*(1-sstep(0.17,0.182,Math.abs(x)));
+    });
+  var shoes=dressMesh(0.005,function(y,x,c,ny){
+      if(ny<-0.3)c.set(0xcfc9bb);                 /* sole (keezha mattum) */
+      else c.set(0x1a212c);                       /* closed shoe upper */
+    },function(y,x){
+      return y<0.082&&Math.abs(x)<0.175;
+    },function(y,x){
+      return (1-sstep(0.062,0.07,y))*(1-sstep(0.154,0.166,Math.abs(x)));
+    });
+  return !!(shirt&&pants);
+}
+function boneKey(name){return name.replace(/^mixamorig:?/,"").replace(/_\d+$/,"")}
+function basisQuat(xVec,yVec){
+  var x=xVec.clone();if(x.lengthSq()<1e-8)x.set(1,0,0);x.normalize();
+  var z=new THREE.Vector3().crossVectors(x,yVec);
+  if(z.lengthSq()<1e-8)z.set(0,0,1);z.normalize();
+  var y=new THREE.Vector3().crossVectors(z,x);
+  var m=new THREE.Matrix4().makeBasis(x,y,z);
+  return new THREE.Quaternion().setFromRotationMatrix(m);
+}
+function onModelLoaded(gltf){
+  try{
+    var model=gltf.scene;
+    model.traverse(function(o){
+      if(o.isMesh){
+        o.frustumCulled=false;
+        var mats=Array.isArray(o.material)?o.material:[o.material];
+        mats.forEach(function(mt){if(mt){mt.envMapIntensity=0.5;mt.roughness=Math.max(0.62,mt.roughness||0.8)}});
+      }
+    });
+    try{addPhysioDress(model)}catch(e){}
+    var box=new THREE.Box3().setFromObject(model);
+    var size=new THREE.Vector3(),center=new THREE.Vector3();
+    box.getSize(size);box.getCenter(center);
+    var sc=1.78/Math.max(0.001,size.y);
+    var inner=new THREE.Group();
+    inner.scale.setScalar(sc);
+    inner.position.set(-center.x*sc,-box.min.y*sc,-center.z*sc);
+    inner.add(model);
+    mRoot=new THREE.Group();mRoot.add(inner);mScene.add(mRoot);
+    mScene.updateMatrixWorld(true);
+    mBones={};mRest={};mRestBasis={};
+    model.traverse(function(o){if(o.isBone)mBones[boneKey(o.name)]=o});
+    Object.keys(BONE_CHILD).forEach(function(name){
+      var bone=mBones[name],child=mBones[BONE_CHILD[name]];
+      if(!bone||!child)return;
+      var wp=new THREE.Vector3(),cp=new THREE.Vector3(),wq=new THREE.Quaternion();
+      bone.getWorldPosition(wp);child.getWorldPosition(cp);bone.getWorldQuaternion(wq);
+      mRest[name]={worldQ:wq,worldPos:wp,dir:cp.clone().sub(wp).normalize()};
+    });
+    if(mBones.LeftUpLeg&&mBones.RightUpLeg&&mBones.Neck&&mBones.Hips){
+      var lp=new THREE.Vector3(),rp=new THREE.Vector3(),np=new THREE.Vector3(),hp=new THREE.Vector3();
+      mBones.LeftUpLeg.getWorldPosition(lp);mBones.RightUpLeg.getWorldPosition(rp);
+      mBones.Neck.getWorldPosition(np);mBones.Hips.getWorldPosition(hp);
+      mRestBasis.Hips=basisQuat(rp.clone().sub(lp),np.clone().sub(hp));
+    }
+    if(mBones.LeftArm&&mBones.RightArm&&mBones.Neck&&mBones.Spine2){
+      var la=new THREE.Vector3(),ra=new THREE.Vector3(),nk=new THREE.Vector3(),s2=new THREE.Vector3();
+      mBones.LeftArm.getWorldPosition(la);mBones.RightArm.getWorldPosition(ra);
+      mBones.Neck.getWorldPosition(nk);mBones.Spine2.getWorldPosition(s2);
+      mRestBasis.Spine2=basisQuat(ra.clone().sub(la),nk.clone().sub(s2));
+    }
+    if(mBones.LeftFoot&&mBones.RightFoot){
+      var lf=new THREE.Vector3(),rf=new THREE.Vector3();
+      mBones.LeftFoot.getWorldPosition(lf);mBones.RightFoot.getWorldPosition(rf);
+      mRestAnkleY=(lf.y+rf.y)/2;
+    }
+    modelState="ready";mSizeKey="";syncModelBtns();setCharTag(S.mirroring);
+    if(S.inApp)setFeedback("<b>3D model ready pa!</b> Neat physio dress-oda unga movement mirror pannum.","green",3500);
+  }catch(e){failModel()}
+}
+function poseModel(p,t,dt){
+  function V(q,zk){return new THREE.Vector3(q[0],-q[1],((p.z&&p.z[zk])||0)*0.20)}
+  var pts={head:V(p.head,null),shL:V(p.shL,"shL"),shR:V(p.shR,"shR"),
+    elL:V(p.elL,"elL"),elR:V(p.elR,"elR"),wrL:V(p.wrL,"wrL"),wrR:V(p.wrR,"wrR"),
+    hipL:V(p.hipL,"hipL"),hipR:V(p.hipR,"hipR"),kneeL:V(p.kneeL,"kneeL"),kneeR:V(p.kneeR,"kneeR"),
+    ankL:V(p.ankL,"ankL"),ankR:V(p.ankR,"ankR"),toeL:V(p.toeL,"ankL"),toeR:V(p.toeR,"ankR")};
+  pts.neck=pts.shL.clone().add(pts.shR).multiplyScalar(0.5);
+  pts.hipMid=pts.hipL.clone().add(pts.hipR).multiplyScalar(0.5);
+  var alpha=1-Math.exp(-(dt||16)/65); /* smooth glide, lag illa */
+  function applyDesired(name,desiredWorld,blend){
+    var bone=mBones[name];if(!bone||!bone.parent)return;
+    bone.parent.updateWorldMatrix(true,false);
+    var pq=new THREE.Quaternion();bone.parent.getWorldQuaternion(pq);
+    var desiredLocal=pq.invert().multiply(desiredWorld);
+    bone.quaternion.slerp(desiredLocal,clamp(alpha*blend,0,1));
+  }
+  function seg(name,from,to,blend){
+    var rest=mRest[name];if(!rest)return;
+    var dir=to.clone().sub(from);
+    if(dir.lengthSq()<1e-7)return;dir.normalize();
+    var q=new THREE.Quaternion().setFromUnitVectors(rest.dir,dir).multiply(rest.worldQ);
+    applyDesired(name,q,blend);
+  }
+  function basis(name,xVec,yVec,blend){
+    var rest=mRest[name];if(!rest||!mRestBasis[name])return;
+    var q=basisQuat(xVec,yVec)
+      .multiply(mRestBasis[name].clone().invert()).multiply(rest.worldQ);
+    applyDesired(name,q,blend);
+  }
+  /* mirror retarget: model namma munnadi nikkum, so screen-right movement
+     model-oda left side-la varum — patient-ku mirror maariye theriyum */
+  basis("Hips",pts.hipL.clone().sub(pts.hipR),pts.neck.clone().sub(pts.hipMid),0.9);
+  seg("Spine",pts.hipMid,pts.neck,0.5);
+  seg("Spine1",pts.hipMid,pts.neck,0.65);
+  basis("Spine2",pts.shL.clone().sub(pts.shR),pts.neck.clone().sub(pts.hipMid),0.85);
+  seg("Neck",pts.neck,pts.head,0.6);
+  seg("Head",pts.neck,pts.head,0.75);
+  seg("LeftShoulder",pts.neck,pts.shR,0.7);
+  seg("LeftArm",pts.shR,pts.elR,1);
+  seg("LeftForeArm",pts.elR,pts.wrR,1);
+  seg("RightShoulder",pts.neck,pts.shL,0.7);
+  seg("RightArm",pts.shL,pts.elL,1);
+  seg("RightForeArm",pts.elL,pts.wrL,1);
+  seg("LeftUpLeg",pts.hipR,pts.kneeR,1);
+  seg("LeftLeg",pts.kneeR,pts.ankR,1);
+  seg("LeftFoot",pts.ankR,pts.toeR,0.5);
+  seg("RightUpLeg",pts.hipL,pts.kneeL,1);
+  seg("RightLeg",pts.kneeL,pts.ankL,1);
+  seg("RightFoot",pts.ankL,pts.toeL,0.5);
+  /* feet ground-la, body center-la — squat/sit-to-stand-layum correct-a irukum */
+  mRoot.updateMatrixWorld(true);
+  var smooth=Math.min(1,(dt||16)/90);
+  if(mBones.LeftFoot&&mBones.RightFoot&&mBones.Hips){
+    var lf=new THREE.Vector3(),rf=new THREE.Vector3(),hp=new THREE.Vector3();
+    mBones.LeftFoot.getWorldPosition(lf);mBones.RightFoot.getWorldPosition(rf);
+    mBones.Hips.getWorldPosition(hp);
+    var targetY=clamp(mShiftY+(mRestAnkleY-Math.min(lf.y,rf.y)),-0.12,0.42);
+    var targetX=clamp(mShiftX-hp.x*0.75,-0.35,0.35);
+    mShiftY+=(targetY-mShiftY)*smooth;
+    mShiftX+=(targetX-mShiftX)*smooth;
+    mRoot.position.set(mShiftX,mShiftY,0);
+    if(mShadow){
+      var w=clamp(Math.abs(rf.x-lf.x)+0.55,0.75,1.5);
+      mShadow.scale.set(w/1.15,1,1);mShadow.position.x=mShiftX;
+    }
+  }
+  /* selected joint ring */
+  if(mRing){
+    var jn=S.joint==="neck"?"Neck":S.joint==="back"?"Spine1":
+      (S.side==="R"?"Left":"Right")+JOINT_BONE[S.joint]; /* mirror side */
+    var jb=mBones[jn];
+    if(jb){
+      mRoot.updateMatrixWorld(true);
+      jb.getWorldPosition(mRing.position);
+      var rs=0.17+Math.sin(t*0.006)*0.012;
+      mRing.scale.set(rs,rs,1);mRing.visible=true;
+    }else mRing.visible=false;
+  }
+}
+function renderModel3D(poseData,t,dt){
+  var mc=$("modelCanvas");
+  if(!S.model3d||modelState!=="ready"||!mRenderer||!mRoot){
+    if(!mc.hidden)mc.hidden=true;
+    if(charC.style.visibility)charC.style.visibility="";
+    return false;
+  }
+  try{
+    mc.hidden=false;charC.style.visibility="hidden";
+    var w=mc.clientWidth,h=mc.clientHeight;
+    if(!w||!h)return true;
+    var key=w+"x"+h;
+    if(key!==mSizeKey){
+      mSizeKey=key;
+      mRenderer.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));
+      mRenderer.setSize(w,h,false);
+      var aspect=w/h;
+      mCamera.aspect=aspect;
+      var dist=Math.max(2.04,1.28/aspect)/(2*Math.tan(mCamera.fov*Math.PI/360));
+      mCamera.position.set(0,0.94,dist);
+      mCamera.lookAt(0,0.88,0);
+      mCamera.updateProjectionMatrix();
+    }
+    poseModel(poseData.p,t,dt);
+    mRenderer.render(mScene,mCamera);
+    return true;
+  }catch(e){failModel();return false}
+}
+
 /* init */
 selectExercise(EXERCISES[0],false);
-syncSideUI();syncHud();syncVoiceBtns();setCharTag(false);updateClinical(true);
+syncSideUI();syncHud();syncVoiceBtns();syncModelBtns();setCharTag(false);updateClinical(true);
+if(S.model3d)initModel3D();
 })();
 </script>
 </body>
