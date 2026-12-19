@@ -1,0 +1,2077 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Dr.Kichi Physio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;600;700;800&family=Hind+Madurai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg:#06161b;--panel:#0d2a32;--panel2:#123842;--inset:#092027;--line:#1f4c59;
+  --ink:#eefaf6;--muted:#a9cbc4;--mint:#2ee6a8;--mint-d:#0b3d2f;--coral:#ff7a59;
+  --amber:#ffc24d;--sky:#57c8ff;--red:#ff5d6c;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Madurai",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Baloo Thambi 2","Hind Madurai",sans-serif}
+button{font:inherit;cursor:pointer;border:0;min-height:48px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ============ SETUP (name -> camera) ============ */
+#setup{height:100dvh;overflow-y:auto;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(46,230,168,.16),transparent 60%),
+  radial-gradient(700px 500px at -10% 110%,rgba(87,200,255,.12),transparent 60%),var(--bg)}
+.setup-grid{max-width:1120px;margin:0 auto;min-height:100%;display:grid;grid-template-columns:1.25fr .75fr;gap:20px;padding:22px 18px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.setup-card{align-self:center;display:grid;gap:14px;min-width:0}
+.brand{font-family:"Baloo Thambi 2";font-size:17px;color:var(--muted)}
+.brand b{color:var(--ink)} .brand span{color:var(--mint)}
+.setup-card h1{margin:0;font-size:clamp(30px,5.4vw,46px);line-height:1.08}
+.setup-card h1 em{font-style:normal;color:var(--mint)}
+.lede{margin:0;color:var(--muted);font-size:16px;line-height:1.55;max-width:52ch}
+.f-label{font-weight:700;font-size:15px}
+#nameInput{width:100%;background:var(--inset);border:2px solid var(--line);border-radius:16px;color:var(--ink);
+  padding:15px 16px;font:inherit;font-size:19px;font-weight:600;min-height:58px}
+#nameInput::placeholder{color:#6f948d;font-weight:400}
+#nameInput:focus{border-color:var(--mint)}
+.ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ex-btn{background:var(--panel);border:2px solid var(--line);border-radius:16px;color:var(--ink);
+  padding:11px 8px;text-align:center;display:grid;gap:1px;align-content:center;min-height:74px}
+.ex-btn b{font-size:15px;line-height:1.2}
+.ex-btn small{color:var(--muted);font-size:12.5px;line-height:1.3}
+.ex-btn .tg{color:var(--amber);font-family:"Baloo Thambi 2";font-weight:800;font-size:15px}
+.ex-btn[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mint)}
+.seg{display:flex;background:var(--inset);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;background:transparent;color:var(--muted);border-radius:10px;padding:10px 6px;font-weight:700;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--mint);color:#04301f}
+.big-start{background:var(--mint);color:#04301f;border-radius:18px;font-family:"Baloo Thambi 2";
+  font-size:clamp(20px,3.4vw,25px);font-weight:800;padding:17px 14px;min-height:68px;width:100%;
+  box-shadow:0 10px 30px rgba(46,230,168,.28)}
+.big-start:active{transform:scale(.99)}
+.setup-row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost-btn{flex:1;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;
+  padding:11px 8px;font-weight:700;font-size:14.5px;white-space:nowrap}
+.ghost-btn[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mint);color:#b9ffe2}
+.setup-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.char-home{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);min-height:420px;
+  background:linear-gradient(180deg,#bfe3ea 0%,#e8f3ee 46%,#cbb99e 47%,#a98f6f 100%)}
+.char-home canvas,.char-panel canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.char-tag{position:absolute;left:12px;top:12px;z-index:2;background:rgba(4,24,20,.82);border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:6px 13px;font-weight:700;font-size:13.5px}
+.char-tag i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sky);margin-right:7px}
+.char-tag.mirror i{background:var(--mint)}
+@media(max-width:760px){
+  .setup-grid{grid-template-columns:1fr;gap:14px;padding-top:14px}
+  .setup-card{order:1;gap:10px}
+  .char-home{min-height:230px;order:2;height:27dvh}
+  .setup-card h1{font-size:27px}
+  .lede{font-size:14px;line-height:1.45}
+  .ex-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .ex-btn{min-height:66px;padding:8px 4px}
+  .ex-btn b{font-size:12.5px}.ex-btn small{display:none}.ex-btn .tg{font-size:12.5px}
+  #nameInput{min-height:52px;padding:12px 14px}
+  .big-start{min-height:60px;padding:14px 10px}
+}
+
+/* ============ APP (full screen) ============ */
+#app{height:100dvh;display:flex;flex-direction:column}
+#stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,32vw,430px);min-height:0}
+body.char-left #stage{grid-template-columns:clamp(210px,32vw,430px) minmax(0,1fr)}
+body.char-left .patient{order:2} body.char-left .char-panel{order:1}
+.patient{position:relative;overflow:hidden;background:#030d10;min-width:0}
+.patient video,.patient canvas.overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.patient canvas.overlay{pointer-events:none;z-index:2}
+.patient.mirrored video,.patient.mirrored canvas.overlay{transform:scaleX(-1)}
+.patient video{display:none}
+.patient.live video{display:block}
+.char-panel{position:relative;overflow:hidden;border-left:1px solid var(--line);
+  background:linear-gradient(180deg,#bfe3ea 0%,#e8f3ee 46%,#cbb99e 47%,#a98f6f 100%)}
+body.char-left .char-panel{border-left:0;border-right:1px solid var(--line)}
+@media(max-width:760px){
+  #stage{grid-template-columns:minmax(0,60%) minmax(0,40%)}
+  body.char-left #stage{grid-template-columns:minmax(0,40%) minmax(0,60%)}
+  .badge{padding:6px 10px;border-radius:13px}
+  .rom-badge{left:8px;top:8px}
+  .rom-badge .lbl{font-size:10px}
+  .rom-badge .val{font-size:36px}
+  .rom-badge .tgt{font-size:11.5px}
+  .rep-badge{right:8px;top:8px}
+  .rep-badge .val{font-size:26px}
+  .rep-badge .lbl{font-size:10px}
+  .who-badge{left:8px;top:104px;font-size:12.5px;max-width:88%}
+  .status-badge{left:8px;right:auto;top:196px;font-size:11.5px;max-width:88%}
+  .progress{left:8px;right:8px;top:176px;bottom:auto;height:10px}
+  .feedback{left:8px;right:8px;bottom:8px;font-size:14.5px;padding:10px 12px}
+  .char-tag{left:8px;top:8px;font-size:12px;padding:5px 10px}
+  .warn{top:24%;font-size:14.5px;padding:10px 12px}
+}
+/* HUD badges */
+.badge{position:absolute;z-index:4;background:rgba(3,20,24,.86);border:1px solid var(--line);border-radius:16px;padding:8px 14px;backdrop-filter:blur(4px)}
+.rom-badge{left:12px;top:12px}
+.rom-badge .lbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.rom-badge .val{font-family:"Baloo Thambi 2";font-size:clamp(46px,9vw,84px);line-height:.95;color:var(--mint)}
+.rom-badge .val small{font-size:.42em;color:var(--muted)}
+.rom-badge.lowconf .val{color:var(--amber)}
+.rom-badge .tgt{font-size:13.5px;color:var(--amber);font-weight:700}
+.rep-badge{right:12px;top:12px;text-align:center}
+.rep-badge .val{font-family:"Baloo Thambi 2";font-size:clamp(34px,6vw,56px);line-height:.95;color:var(--amber)}
+.rep-badge .lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.who-badge{left:12px;top:calc(12px + clamp(104px,17vw,150px));font-weight:700;font-size:14.5px;max-width:70%}
+.who-badge span{color:var(--mint)}
+.status-badge{right:12px;top:calc(12px + clamp(86px,13vw,116px));font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;max-width:60%}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:none}
+.dot.live{background:var(--mint)} .dot.demo{background:var(--sky)} .dot.bad{background:var(--red)}
+.warn{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:16%;width:max-content;max-width:92%;
+  background:rgba(58,32,3,.93);border:2px solid var(--amber);color:#ffe9bd;border-radius:16px;
+  padding:12px 18px;font-size:clamp(15px,2.6vw,20px);font-weight:700;text-align:center;line-height:1.4}
+.feedback{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;background:rgba(3,20,24,.9);
+  border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:clamp(15px,2.4vw,20px);line-height:1.45}
+.feedback b{color:var(--mint)}
+.feedback .light{display:inline-block;width:14px;height:14px;border-radius:50%;background:#5a6b66;margin-right:9px;vertical-align:-1px}
+.feedback .light.green{background:#22e58a}.feedback .light.yellow{background:var(--amber)}.feedback .light.red{background:var(--red)}
+.progress{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(12px + 64px);height:12px;
+  background:rgba(3,20,24,.75);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--mint));transition:width .15s ease}
+.cam-fail{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:24px;text-align:center;background:rgba(4,20,24,.92)}
+.cam-fail h2{margin:0;font-size:24px}
+.cam-fail p{margin:0;color:var(--muted);line-height:1.6;max-width:46ch}
+.cam-fail .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{border-radius:15px;padding:13px 20px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-primary{background:var(--mint);color:#04301f}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+
+@media(max-width:760px){
+  .badge{padding:6px 10px;border-radius:13px}
+  .rom-badge{left:8px;top:8px}.rom-badge .lbl{font-size:10px}
+  .rom-badge .val{font-size:36px}.rom-badge .tgt{font-size:11.5px}
+  .rep-badge{right:8px;top:8px}.rep-badge .val{font-size:26px}.rep-badge .lbl{font-size:10px}
+  .who-badge{left:8px;top:104px;font-size:12.5px;max-width:88%}
+  .status-badge{left:8px;right:auto;top:196px;font-size:11.5px;max-width:88%}
+  .progress{left:8px;right:8px;top:176px;bottom:auto;height:10px}
+  .feedback{left:8px;right:8px;bottom:8px;font-size:14.5px;padding:10px 12px}
+  .char-tag{left:8px;top:8px;font-size:12px;padding:5px 10px}
+  .warn{top:30%;font-size:14.5px;padding:10px 12px}
+}
+/* bottom controls */
+.bottom-bar{background:rgba(6,22,27,.98);border-top:1px solid var(--line);
+  padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bar-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.bar-inner button{border-radius:16px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px;min-height:62px;
+  font-weight:800;font-size:clamp(13.5px,2.4vw,17px);white-space:nowrap}
+.bar-inner button.primary{background:var(--mint);color:#04301f;border-color:var(--mint);font-family:"Baloo Thambi 2";font-size:clamp(20px,3.6vw,26px);min-height:68px}
+/* main screen simple: who/status details live in Settings drawer */
+.who-badge,.status-badge{display:none!important}
+.hud-card{background:var(--inset);border:1px solid var(--line);border-radius:16px;padding:14px}
+.hud-rom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hud-rom .lbl{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.hud-rom .big{font-family:"Baloo Thambi 2";font-size:52px;line-height:.95;color:var(--mint)}
+.hud-rom .delta{color:var(--mint);font-weight:800;font-size:14px;text-align:right;line-height:1.35}
+.hud-rom .delta small{display:block;color:var(--muted);font-weight:600}
+.hud-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hud-cell{background:var(--inset);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0}
+.hud-cell .k{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.hud-cell .v{font-family:"Baloo Thambi 2";font-size:21px;line-height:1.25;color:var(--amber);overflow-wrap:anywhere}
+.hud-cell .v.mint{color:var(--mint)} .hud-cell.wide{grid-column:1/-1}
+.hud-cell .v small{font-size:13px;color:var(--muted);font-family:"Hind Madurai";font-weight:600}
+.rep-segs{display:flex;gap:4px;margin-top:9px;flex-wrap:wrap}
+.rep-segs i{flex:1 1 14px;height:10px;border-radius:999px;background:#274b55}
+.rep-segs i.on{background:var(--mint)} .rep-segs i.no{background:var(--red)}
+.track-wrap{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:stretch}
+#miniSkel{width:118px;height:158px;background:#04141a;border:1px solid var(--line);border-radius:14px;display:block}
+.track-stats{display:grid;gap:7px;align-content:center;font-size:14.5px}
+.track-stats div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.track-stats span{color:var(--muted)} .track-stats b{color:var(--mint)}
+#romGraph{width:100%;height:150px;display:block;background:#04141a;border:1px solid var(--line);border-radius:14px}
+.graph-lbls{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:700;margin-top:6px}
+.bar-inner button[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mint);color:#b9ffe2}
+
+/* TV mode */
+body.tv .rom-badge .val{font-size:clamp(72px,11vw,130px)}
+body.tv .rep-badge .val{font-size:clamp(52px,8vw,90px)}
+body.tv .feedback{font-size:clamp(20px,3vw,30px)}
+body.tv .who-badge{font-size:19px}
+
+/* ============ SETTINGS DRAWER ============ */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60}
+#drawer{position:fixed;z-index:61;top:0;right:0;bottom:0;width:min(440px,94vw);background:var(--panel);
+  border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:grid;gap:18px;align-content:start}
+#drawer h2{margin:0;font-size:22px}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.close-btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:48px;font-size:19px}
+.d-sec{display:grid;gap:10px}
+.d-sec h3{margin:0;font-size:17px}
+.d-sec .sub{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.chip{background:var(--inset);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:9px 3px;font-weight:700;font-size:14px;line-height:1.25}
+.chip small{color:var(--muted);display:block;font-size:11.5px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--mint);color:#04301f;border-color:var(--mint)}
+.chip[aria-pressed="true"] small{color:#0b4a33}
+.rx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rx-grid label{font-size:13px;font-weight:700;color:var(--muted);display:grid;gap:5px;min-width:0}
+.rx-grid .full{grid-column:1/-1}
+.rx-grid select,.rx-grid input{width:100%;background:var(--inset);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px;font:inherit;min-height:50px}
+.d-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d-btns .wide{grid-column:1/-1}
+.pain-head{display:flex;justify-content:space-between;align-items:baseline}
+.pain-val{font-family:"Baloo Thambi 2";font-size:22px;color:var(--amber)}
+.pain-scale{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pain-scale button{height:50px;border-radius:12px;background:var(--inset);border:1px solid var(--line);color:var(--ink);font-weight:800;font-family:"Baloo Thambi 2";font-size:16px}
+.pain-scale button[aria-pressed="true"]{background:var(--amber);color:#3a2703;border-color:var(--amber)}
+.report{background:#f4fbf7;color:#12312a;border-radius:14px;padding:16px;display:none}
+.report.show{display:block}
+.report h3{margin:0 0 2px;font-size:20px;color:#0b3b2e}
+.report .rsub{color:#4c6f66;font-size:13px;margin-bottom:10px}
+.report table{width:100%;border-collapse:collapse;font-size:14.5px}
+.report td{padding:7px 5px;border-bottom:1px solid #d8e9e1;vertical-align:top}
+.report td:first-child{color:#4c6f66;font-weight:600;width:42%}
+.report td:last-child{font-weight:700}
+.report .note{font-size:12.5px;color:#4c6f66;line-height:1.55;margin:10px 0 0}
+details.cast{background:var(--inset);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+details.cast summary{cursor:pointer;font-weight:700;padding:13px 0;min-height:48px;display:flex;align-items:center}
+details.cast ol{margin:2px 0 12px;padding-left:22px;line-height:1.7;color:#d7f2ea}
+.disclaimer{background:#2a1d08;border:1px solid #6b4d14;color:#ffe1a8;border-radius:14px;padding:13px 15px;line-height:1.65;font-size:14px}
+.disclaimer b{color:var(--amber)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== STEP 1: name + exercise, then camera opens ===== -->
+<div id="setup">
+  <div class="setup-grid">
+    <section class="setup-card">
+      <div class="brand"><b>Dr.<span>Kichi</span></b> Physio</div>
+      <h1>Vanakkam pa!<br>Peru sollunga, <em>camera open aagum</em></h1>
+      <p class="lede">Phone-a stand-la vechu 2–3 metre thalli nillunga. Full body theriyanum.
+        Joint points + lines mark aagum, ROM angle perusa theriyum, pakkathula Dr.Kichi unga movement-aye mirror pannuva.</p>
+      <label class="f-label" for="nameInput">Patient peru</label>
+      <input id="nameInput" type="text" placeholder="eg: Sri" autocomplete="off" enterkeyhint="go">
+      <div class="f-label">Exercise select pannunga</div>
+      <div class="ex-grid" id="exGrid"></div>
+      <div class="f-label">Endha side?</div>
+      <div class="seg" role="group" aria-label="Side">
+        <button id="setupSideL" aria-pressed="false">Left side</button>
+        <button id="setupSideR" aria-pressed="true">Right side</button>
+      </div>
+      <button class="big-start" id="setupStart">📷 Start — Camera open pannu</button>
+      <div class="setup-row">
+        <button class="ghost-btn" id="setupDemo">▶ Camera illa, demo paarunga</button>
+        <button class="ghost-btn" id="voiceBtn" aria-pressed="true">🔊 Tamil voice: ON</button>
+      </div>
+      <p class="setup-note">Browser <b>Allow</b> kekkum — Allow kudunga. Video phone-laye process aagum, upload aagadhu.</p>
+    </section>
+    <aside class="char-home" id="charHome" aria-label="Dr.Kichi character">
+      <canvas id="charCanvas"></canvas>
+      <div class="char-tag" id="charTag"><i></i><span id="charTagTxt">Dr.Kichi — demo movement</span></div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== STEP 2: full-screen patient + character side ===== -->
+<div id="app" hidden>
+  <div id="stage">
+    <section class="patient mirrored" id="patient" aria-label="Patient camera">
+      <video id="video" playsinline muted></video>
+      <canvas class="overlay" id="overlay"></canvas>
+      <div class="badge rom-badge" id="romBadge">
+        <div class="lbl" id="angleLbl">Right shoulder ROM</div>
+        <div class="val"><span id="angleVal">–</span><small>°</small></div>
+        <div class="tgt" id="targetLbl">Target 160°</div>
+      </div>
+      <div class="badge rep-badge">
+        <div class="val"><span id="repVal">0</span><small style="font-size:.45em;color:var(--muted)" id="repGoal">/10</small></div>
+        <div class="lbl" id="setLbl">Reps · Set 1/3</div>
+      </div>
+      <div class="badge who-badge" id="whoBadge"><span id="whoName">Patient</span> · <span id="whoEx">Shoulder Flexion</span></div>
+      <div class="badge status-badge"><span class="dot" id="statusDot"></span><span id="statusTxt">Camera…</span></div>
+      <div class="warn" id="warn" hidden></div>
+      <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+      <div class="feedback" id="feedback"><span class="light" id="fbLight"></span><span id="fbTxt"><b>Ready pa.</b></span></div>
+      <div class="cam-fail" id="camFail" hidden>
+        <h2>Camera open aagala pa</h2>
+        <p id="camFailTxt">Browser-la camera <b>Allow</b> kudunga. Address bar pakkathula lock icon → Camera → Allow.
+           Chrome ⋮ → Settings → Site settings → Camera → Allow-um check pannunga.</p>
+        <div class="row">
+          <button class="btn btn-primary" id="retryCam">📷 Marupadiyum try pannu</button>
+          <button class="btn btn-ghost" id="failDemo">▶ Demo paarunga</button>
+        </div>
+      </div>
+    </section>
+    <aside class="char-panel" id="charPanel" aria-label="Dr.Kichi mirrors your movement"></aside>
+  </div>
+  <nav class="bottom-bar" aria-label="Main controls">
+    <div class="bar-inner">
+      <button id="pauseBtn" class="primary">⏸ Pause</button>
+      <button id="settingsBtn">⚙ Settings</button>
+    </div>
+  </nav>
+</div>
+
+<!-- ===== SETTINGS (collapsible drawer) ===== -->
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden aria-label="Settings">
+  <div class="drawer-head"><h2>⚙ Settings</h2><button class="close-btn" id="drawerClose" aria-label="Close settings">✕</button></div>
+
+  <section class="d-sec">
+    <h3>📊 Clinical HUD <small style="color:var(--muted);font-size:13px">· 33-keypoint skeleton</small></h3>
+    <div class="hud-card hud-rom">
+      <div><div class="lbl" id="hudJointLbl">Right shoulder flexion</div>
+      <div class="big"><span id="hudAngle">–</span>°</div></div>
+      <div class="delta"><span id="hudDelta">+0°</span><small>indha session first rep-la irundhu</small></div>
+    </div>
+    <div class="hud-grid">
+      <div class="hud-cell"><div class="k">Training phase</div><div class="v mint" id="hudPhase">READY</div></div>
+      <div class="hud-cell"><div class="k">Valid reps</div><div class="v" id="hudValid">0 / 10</div></div>
+      <div class="hud-cell"><div class="k">No rep</div><div class="v" id="hudNoRep">0</div></div>
+      <div class="hud-cell"><div class="k">Motion quality</div><div class="v mint" id="hudQuality">–</div></div>
+      <div class="hud-cell wide"><div class="k">Biomechanics</div><div class="v mint" id="hudBio">— <small>camera start panna theriyum</small></div></div>
+      <div class="hud-cell wide"><div class="k">Side view angle</div><div class="v" id="hudSide">–° <small></small></div></div>
+    </div>
+    <div class="hud-card">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+        <b id="hudExName">Shoulder Flexion</b><span style="font-family:'Baloo Thambi 2';font-size:22px;color:var(--amber)" id="hudRepCount">0/10 reps</span>
+      </div>
+      <div class="rep-segs" id="repSegs" aria-hidden="true"></div>
+      <p class="sub" style="margin-top:8px">Green = valid rep · Red = no rep (target / hold miss)</p>
+    </div>
+  </section>
+
+  <section class="d-sec">
+    <h3>🎯 Tracking info</h3>
+    <div class="track-wrap">
+      <canvas id="miniSkel" width="236" height="316" aria-label="Detected landmarks mini skeleton"></canvas>
+      <div class="track-stats">
+        <div><span>Landmarks</span><b>33</b></div>
+        <div><span>Confidence</span><b id="hudConf">–</b></div>
+        <div><span>FPS</span><b id="hudFps">–</b></div>
+        <div><span>Status</span><b id="hudStatus">Camera…</b></div>
+        <div><span>Patient</span><b id="hudWho">Patient</b></div>
+      </div>
+    </div>
+    <p class="sub">Weak tracking vandha main screen-la warning varum — pinnaadi ponga, full body frame-la varanum.</p>
+  </section>
+
+  <section class="d-sec">
+    <h3>📈 Session ROM graph</h3>
+    <canvas id="romGraph" width="760" height="300" aria-label="Session ROM graph"></canvas>
+    <div class="graph-lbls"><span id="graphStart">Start –°</span><span id="graphTarget">Target 160°</span><span id="graphBest">Best –°</span></div>
+    <p class="sub">Indha session-la ROM eppadi maarudhu-nu graph kaattum. Report-layum idhe varum.</p>
+  </section>
+
+  <section class="d-sec">
+    <h3>Exercise + prescription</h3>
+    <div class="rx-grid">
+      <label class="full">Exercise<select id="rxExercise"></select></label>
+      <label>Side<select id="rxSide"><option value="R">Right</option><option value="L">Left</option></select></label>
+      <label>Target ROM (°)<input type="number" id="rxAngle" min="5" max="180" step="5" value="160"></label>
+      <label>Reps / set<input type="number" id="rxReps" min="1" max="50" value="10"></label>
+      <label>Sets<input type="number" id="rxSets" min="1" max="10" value="3"></label>
+      <label>Hold (sec)<input type="number" id="rxHold" min="0" max="30" value="3"></label>
+    </div>
+    <div class="d-btns">
+      <button class="btn btn-primary wide" id="rxApply">✓ Apply pannu</button>
+      <button class="btn btn-ghost" id="resetBtn">↺ Reps reset</button>
+      <button class="btn btn-ghost" id="finishBtn">✓ Mudichu report</button>
+    </div>
+    <p class="sub" id="sessionMeta">Session time 00:00 · Min – · Max –</p>
+  </section>
+
+  <section class="d-sec">
+    <h3>Joint select</h3>
+    <p class="sub">Exercise select panna joint automatic-a varum. Venum-na inga maathalam — camera-la andha joint perusa highlight aagum.</p>
+    <div class="chips" id="jointChips"></div>
+  </section>
+
+  <section class="d-sec">
+    <h3>Screen</h3>
+    <div class="d-btns">
+      <button class="btn btn-ghost" id="flipBtn">🔄 Camera flip</button>
+      <button class="btn btn-ghost" id="tvBtn" aria-pressed="false">📺 TV mode</button>
+      <button class="btn btn-ghost" id="charSideBtn">⇄ Character side maathu</button>
+      <button class="btn btn-ghost" id="fsBtn">⛶ Full screen</button>
+      <button class="btn btn-ghost" id="voiceBtn2" aria-pressed="true">🔊 Voice: ON</button>
+      <button class="btn btn-ghost" id="demoBtn" aria-pressed="false">▶ Demo mode</button>
+    </div>
+    <details class="cast">
+      <summary>📺 TV-la connect pandradhu</summary>
+      <ol>
+        <li>Phone-um TV-um ore Wi-Fi-la irukkanum.</li>
+        <li>Phone-la <b>Cast / Screen Mirroring / Smart View</b> tap pannunga.</li>
+        <li>TV peru select pannunga, inga <b>TV mode</b> on pannunga.</li>
+        <li>HDMI-na USB-C to HDMI adapter use pannunga, TV Source → HDMI.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="d-sec">
+    <h3>Pain score (NRS 0–10)</h3>
+    <div>
+      <div class="pain-head"><b>Exercise-ku munnadi</b><span class="pain-val" id="painBeforeVal">–</span></div>
+      <div class="pain-scale" id="painBefore"></div>
+    </div>
+    <div>
+      <div class="pain-head"><b>Exercise-ku pinnadi</b><span class="pain-val" id="painAfterVal">–</span></div>
+      <div class="pain-scale" id="painAfter"></div>
+    </div>
+  </section>
+
+  <section class="d-sec" id="reportSec">
+    <h3>📋 Session report</h3>
+    <div class="report" id="report"></div>
+    <div class="d-btns">
+      <button class="btn btn-primary wide" id="reportBtn">📋 Report ready pannu</button>
+      <button class="btn btn-ghost" id="downloadBtn" disabled>⬇ Download (PDF-ku)</button>
+      <button class="btn btn-ghost" id="copyBtn" disabled>Copy</button>
+    </div>
+    <p class="sub" id="reportHint">Download file-a open panni Print → “Save as PDF” select pannunga.</p>
+  </section>
+
+  <div class="disclaimer"><b>⚠ Mukkiyam pa:</b> Idhu camera-la irundhu estimate pandra ROM dhaan — goniometer measurement-ku
+    equal kedayadhu, medical diagnosis-um illa. Sharp pain / mayakkam vandha udane niruthunga.
+    Treatment plan physiotherapist / doctor sollradhu dhaan follow pannanum.</div>
+</aside>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* ---------- Data ---------- */
+var JOINTS={
+  shoulder:{name:"Shoulder",ta:"தோள்",a:{L:23,R:24},v:{L:11,R:12},c:{L:13,R:14}},
+  elbow:{name:"Elbow",ta:"முழங்கை",a:{L:11,R:12},v:{L:13,R:14},c:{L:15,R:16}},
+  wrist:{name:"Wrist",ta:"மணிக்கட்டு",a:{L:13,R:14},v:{L:15,R:16},c:{L:19,R:20}},
+  hip:{name:"Hip",ta:"இடுப்பு",a:{L:11,R:12},v:{L:23,R:24},c:{L:25,R:26}},
+  knee:{name:"Knee",ta:"முட்டி",a:{L:23,R:24},v:{L:25,R:26},c:{L:27,R:28}},
+  ankle:{name:"Ankle",ta:"கணுக்கால்",a:{L:25,R:26},v:{L:27,R:28},c:{L:31,R:32}},
+  neck:{name:"Neck",ta:"கழுத்து",special:"neck"},
+  back:{name:"Back",ta:"முதுகு",special:"back"}
+};
+var EXERCISES=[
+ {id:"sh-flex",name:"Shoulder Flexion",desc:"Kai munnadi mela",joint:"shoulder",target:160,low:40,high:120,dir:"up",
+  how:"Kaiya munnadi slow-a thalai mela thookunga, approm keezha erakkunga.",
+  voice:"தோள் பயிற்சி. கையை முன்னாடி மேலே தூக்குங்க, அப்புறம் மெதுவா கீழே இறக்குங்க."},
+ {id:"sh-abd",name:"Shoulder Abduction",desc:"Kai pakkathula mela",joint:"shoulder",target:160,low:40,high:120,dir:"up",
+  how:"Kaiya pakkathu vazhiya mela thookunga, approm erakkunga.",
+  voice:"கையை பக்கத்துல மேலே தூக்குங்க, அப்புறம் மெதுவா இறக்குங்க."},
+ {id:"el-flex",name:"Elbow Flexion",desc:"Muzhangai madakkunga",joint:"elbow",target:40,low:60,high:145,dir:"down",
+  how:"Muzhangaiya udambu pakkathula vechu kaiya madakkunga, approm neettunga.",
+  voice:"முழங்கையை மடக்குங்க, அப்புறம் முழுசா நீட்டுங்க."},
+ {id:"knee-flex",name:"Knee Flexion",desc:"Motti madakkunga",joint:"knee",target:60,low:85,high:160,dir:"down",
+  how:"Chair pidichu, kudhikaala pinnaadi thooki mottiya madakkunga.",
+  voice:"முட்டியை மடக்குங்க, குதிகாலை பின்னாடி தூக்குங்க, அப்புறம் கீழே வைங்க."},
+ {id:"sts",name:"Sit-to-Stand",desc:"Chair-la ezhundhirunga",joint:"hip",target:170,low:110,high:155,dir:"up",
+  how:"Chair-la irundhu ezhundhu ner-a nillunga, approm slow-a ukkarunga.",
+  voice:"சேர்ல இருந்து எழுந்து நில்லுங்க, அப்புறம் மெதுவா உக்காருங்க."},
+ {id:"neck",name:"Neck Movement",desc:"Thalai pakkam saachunga",joint:"neck",target:40,low:10,high:28,dir:"up",
+  how:"Kaadha thol pakkam slow-a saachunga, approm center-ku vaanga.",
+  voice:"தலையை பக்கத்துல மெதுவா சாயுங்க, அப்புறம் நடுவுக்கு வாங்க."}
+];
+/* body-only connections — no face dots */
+var CONNECTIONS=[[11,12],[11,13],[13,15],[15,19],[12,14],[14,16],[16,20],[11,23],[12,24],[23,24],
+                 [23,25],[25,27],[27,31],[24,26],[26,28],[28,32]];
+var BODY_POINTS=[11,12,13,14,15,16,19,20,23,24,25,26,27,28,31,32];
+
+/* ---------- State ---------- */
+var S={name:"",joint:"shoulder",side:"R",ex:EXERCISES[0],angle:null,min:null,max:null,reps:0,phase:"wait",
+  running:false,seconds:0,timerId:null,painBefore:null,painAfter:null,landmarks:null,world:null,
+  camOn:false,facing:"user",demo:false,usedDemo:false,voice:true,inApp:false,
+  lastCue:0,reportText:"",reportHTML:"",wakeLock:null,
+  rx:{angle:160,reps:10,sets:3,hold:3},set:1,totalReps:0,peak:0,holdStart:0,holdDone:true,
+  postureIssues:0,goodReps:0,attempts:0,confident:false,warnTxt:"",lastWarnVoice:0,
+  milestones:{},correctState:"",lastCorrectVoice:0,fbOverrideUntil:0,
+  noReps:0,confidence:null,fps:0,fpsFrames:0,fpsSince:0,prevAngle:null,trend:0,
+  samples:[],lastSample:0,firstPeak:null,bestPeak:null,partialArmed:false,lastClinical:0,segKey:""};
+
+function ex(){return S.ex}
+function effHold(){return S.demo?Math.min(S.rx.hold,2):S.rx.hold}
+function thresholds(){
+  var e=ex(),t=S.rx.angle;
+  if(e.dir==="up")return{low:e.low,high:Math.max(e.low+10,t-5),target:t};
+  return{low:Math.min(e.high-10,t+5),high:e.high,target:t};
+}
+function progressOf(a){
+  var e=ex(),th=thresholds();
+  var p=e.dir==="up"?(a-th.low)/Math.max(1,th.target-th.low):(th.high-a)/Math.max(1,th.high-th.target);
+  return clamp(p,0,1);
+}
+function jointLabel(){return (S.side==="R"?"Right ":"Left ")+JOINTS[S.joint].name}
+
+/* ---------- Tamil voice ---------- */
+var chosenVoice=null;
+function pickVoice(){
+  if(!("speechSynthesis" in window))return;
+  var vs=speechSynthesis.getVoices();if(!vs.length)return;
+  var ta=vs.filter(function(v){return /^ta/i.test(v.lang)});
+  var pool=ta.length?ta:vs.filter(function(v){return /en[-_]IN/i.test(v.lang)});
+  if(!pool.length)pool=vs;
+  chosenVoice=pool.filter(function(v){return /female|woman|zira|heera|priya|kavya|veena|lekha/i.test(v.name)})[0]||pool[0];
+}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(text,force){
+  if(!S.voice||!("speechSynthesis" in window))return;
+  var now=Date.now();if(!force&&now-S.lastCue<2200)return;S.lastCue=now;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    if(chosenVoice){u.voice=chosenVoice;u.lang=chosenVoice.lang}else u.lang="ta-IN";
+    u.rate=0.95;u.pitch=1.1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function syncVoiceBtns(){
+  [["voiceBtn","🔊 Tamil voice: "],["voiceBtn2","🔊 Voice: "]].forEach(function(p){
+    var b=$(p[0]);b.setAttribute("aria-pressed",S.voice?"true":"false");
+    b.textContent=S.voice?p[1]+"ON":"🔇 Voice: OFF";
+  });
+}
+function toggleVoice(){
+  S.voice=!S.voice;syncVoiceBtns();
+  if(S.voice)speak("வணக்கம் பா, நான் டாக்டர் கிச்சி. வாய்ஸ் ஆன் ஆயிடுச்சு.",true);
+  else if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+$("voiceBtn").onclick=toggleVoice;$("voiceBtn2").onclick=toggleVoice;
+
+/* ---------- Setup UI ---------- */
+var exGrid=$("exGrid");
+EXERCISES.forEach(function(e){
+  var b=document.createElement("button");b.className="ex-btn";b.dataset.id=e.id;
+  b.setAttribute("aria-pressed",e===S.ex?"true":"false");
+  b.innerHTML="<b>"+e.name+"</b><small>"+e.desc+"</small><span class='tg'>Target "+e.target+"°</span>";
+  b.onclick=function(){selectExercise(e,false)};
+  exGrid.appendChild(b);
+});
+function syncSideUI(){
+  $("setupSideL").setAttribute("aria-pressed",S.side==="L"?"true":"false");
+  $("setupSideR").setAttribute("aria-pressed",S.side==="R"?"true":"false");
+  $("rxSide").value=S.side;
+  $("angleLbl").textContent=jointLabel()+" ROM";
+  $("targetLbl").textContent="Target "+S.rx.angle+"° · Hold "+S.rx.hold+"s";
+  $("whoEx").textContent=ex().name;
+  Array.prototype.forEach.call($("jointChips").children,function(c){
+    c.setAttribute("aria-pressed",c.dataset.joint===S.joint?"true":"false")});
+}
+$("setupSideL").onclick=function(){S.side="L";syncSideUI()};
+$("setupSideR").onclick=function(){S.side="R";syncSideUI()};
+
+function selectExercise(e,announce){
+  S.ex=e;S.joint=e.joint;S.phase="wait";S.milestones={};S.samples=[];S.firstPeak=null;S.bestPeak=null;S.partialArmed=false;S.segKey="";
+  Array.prototype.forEach.call(exGrid.children,function(c){c.setAttribute("aria-pressed",c.dataset.id===e.id?"true":"false")});
+  S.rx.angle=e.target;$("rxAngle").value=e.target;$("rxExercise").value=e.id;
+  syncSideUI();
+  if(announce){setFeedback("<b>"+e.name+"</b> — "+e.how,"");speak(e.voice,true)}
+}
+
+/* joint chips (settings) */
+var chips=$("jointChips");
+Object.keys(JOINTS).forEach(function(k){
+  var b=document.createElement("button");b.className="chip";b.dataset.joint=k;
+  b.innerHTML=JOINTS[k].name+"<small>"+JOINTS[k].ta+"</small>";
+  b.onclick=function(){S.joint=k;syncSideUI();setFeedback("<b>"+jointLabel()+"</b> angle ippo paarunga.","")};
+  chips.appendChild(b);
+});
+
+/* pain scales */
+function buildPain(elId,key,valId){
+  var el=$(elId);
+  for(var i=0;i<=10;i++)(function(n){
+    var b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label","Pain "+n);
+    b.onclick=function(){
+      S[key]=n;$(valId).textContent=n+" / 10";
+      Array.prototype.forEach.call(el.children,function(c){c.setAttribute("aria-pressed",c===b?"true":"false")});
+    };
+    el.appendChild(b);
+  })(i);
+}
+buildPain("painBefore","painBefore","painBeforeVal");
+buildPain("painAfter","painAfter","painAfterVal");
+
+/* ---------- Feedback / status / warning ---------- */
+function setFeedback(html,light,holdMs){
+  $("fbTxt").innerHTML=html;
+  $("fbLight").className="light"+(light?" "+light:"");
+  if(holdMs)S.fbOverrideUntil=Date.now()+holdMs;
+}
+function setStatus(txt,cls){$("statusTxt").textContent=txt;$("statusDot").className="dot"+(cls?" "+cls:"");var h=$("hudStatus");if(h)h.textContent=txt}
+function setWarn(txt){
+  var w=$("warn");
+  if(txt){w.textContent=txt;w.hidden=false}else w.hidden=true;
+  if(txt&&txt!==S.warnTxt){
+    var now=Date.now();
+    if(now-S.lastWarnVoice>9000){S.lastWarnVoice=now;speak(txt.replace(/[⚠]/g,""))}
+  }
+  S.warnTxt=txt||"";
+}
+
+/* ---------- Angle math (3D world landmarks = more accurate) ---------- */
+function angleAt(a,v,c){
+  var v1={x:a.x-v.x,y:a.y-v.y,z:(a.z||0)-(v.z||0)};
+  var v2={x:c.x-v.x,y:c.y-v.y,z:(c.z||0)-(v.z||0)};
+  var d=Math.hypot(v1.x,v1.y,v1.z)*Math.hypot(v2.x,v2.y,v2.z);if(!d)return null;
+  var cos=clamp((v1.x*v2.x+v1.y*v2.y+v1.z*v2.z)/d,-1,1);
+  return Math.acos(cos)*180/Math.PI;
+}
+function mid(p,q){return{x:(p.x+q.x)/2,y:(p.y+q.y)/2,z:((p.z||0)+(q.z||0))/2}}
+function computeAngle(lm){
+  var j=JOINTS[S.joint];
+  if(j.special==="neck")return angleAt(mid(lm[23],lm[24]),mid(lm[11],lm[12]),lm[0]);
+  if(j.special==="back")return angleAt(mid(lm[11],lm[12]),mid(lm[23],lm[24]),mid(lm[25],lm[26]));
+  return angleAt(lm[j.a[S.side]],lm[j.v[S.side]],lm[j.c[S.side]]);
+}
+function vertexPoint(lm){
+  var j=JOINTS[S.joint];
+  if(j.special)return mid(lm[11],lm[12]);
+  return lm[j.v[S.side]];
+}
+function jointVisibility(lm){
+  var j=JOINTS[S.joint];
+  if(j.special)return Math.min(lm[11].visibility||0,lm[12].visibility||0,lm[23].visibility||0,lm[24].visibility||0);
+  return Math.min(lm[j.a[S.side]].visibility||0,lm[j.v[S.side]].visibility||0,lm[j.c[S.side]].visibility||0);
+}
+
+/* ---------- Smoothing filters (accuracy) ---------- */
+var smoothLm=null,smoothWorld=null,angleHist=[],smoothAngle=null,jumpStreak=0;
+function filterLandmarks(raw,prev){
+  if(!prev||prev.length!==raw.length)return raw.map(function(p){return{x:p.x,y:p.y,z:p.z||0,visibility:p.visibility||0}});
+  return raw.map(function(p,i){
+    var q=prev[i],vis=p.visibility||0;
+    if(vis<0.35)return{x:q.x,y:q.y,z:q.z,visibility:vis}; /* hold last good point */
+    var speed=Math.hypot(p.x-q.x,p.y-q.y);
+    var alpha=clamp(0.32+speed*9,0.32,0.92); /* slow = smooth, fast = responsive */
+    if(vis<0.6)alpha*=0.55;
+    return{x:q.x+(p.x-q.x)*alpha,y:q.y+(p.y-q.y)*alpha,
+           z:q.z+((p.z||0)-q.z)*alpha,visibility:vis};
+  });
+}
+function filterAngle(a){
+  if(a==null||isNaN(a))return null;
+  if(smoothAngle!=null&&Math.abs(a-smoothAngle)>38){
+    jumpStreak++;
+    if(jumpStreak<3)return smoothAngle; /* reject one-frame spike */
+  }else jumpStreak=0;
+  angleHist.push(a);if(angleHist.length>5)angleHist.shift();
+  var sorted=angleHist.slice().sort(function(x,y){return x-y});
+  var med=sorted[Math.floor(sorted.length/2)];
+  smoothAngle=smoothAngle==null?med:smoothAngle+(med-smoothAngle)*0.55;
+  return smoothAngle;
+}
+function resetFilters(){smoothLm=null;smoothWorld=null;angleHist=[];smoothAngle=null;jumpStreak=0}
+
+/* ---------- Full-body confidence check ---------- */
+function bodyCheck(lm){
+  function vis(i){return lm[i].visibility||0}
+  var head=vis(0)>0.5&&lm[0].y>0.01;
+  var feet=vis(27)>0.45&&vis(28)>0.45&&lm[27].y<0.995&&lm[28].y<0.995;
+  var torso=vis(11)>0.5&&vis(12)>0.5&&vis(23)>0.5&&vis(24)>0.5;
+  var jv=jointVisibility(lm);
+  if(!torso)return{ok:false,msg:"⚠ Weak tracking pa — pinnaadi ponga, full body frame-la varanum",
+    voice:"முழு உடம்பும் தெரியல பா. கொஞ்சம் பின்னாடி போங்க."};
+  if(!head)return{ok:false,msg:"⚠ Thalai theriyala — camera konjam mela / neenga pinnaadi",
+    voice:"தலை தெரியல பா. கொஞ்சம் பின்னாடி போங்க."};
+  if(!feet)return{ok:false,msg:"⚠ Kaal theriyala — pinnaadi ponga, full body frame-la varanum",
+    voice:"கால் தெரியல பா. முழு உடம்பும் தெரியுற மாதிரி பின்னாடி போங்க."};
+  if(jv<0.45)return{ok:false,msg:"⚠ "+jointLabel()+" clear-a theriyala — light / position check pannunga",
+    voice:"ஜாயிண்ட் தெளிவா தெரியல பா. லைட் செக் பண்ணுங்க."};
+  return{ok:true};
+}
+function postureCheck(lm){
+  var msgs=[];
+  if(Math.abs(lm[11].y-lm[12].y)>0.045)msgs.push("rendu tholum ore level-la veinga");
+  if(Math.abs(lm[23].y-lm[24].y)>0.045)msgs.push("weight rendu kaal-layum equal-a podunga");
+  var sm=mid(lm[11],lm[12]),hm=mid(lm[23],lm[24]);
+  if(Math.abs(sm.x-hm.x)>0.09&&S.joint!=="back")msgs.push("mudhugu saayudhu — ner-a nillunga");
+  S.postureIssues=msgs.length;
+  return msgs[0]||"";
+}
+
+/* ---------- ROM / reps / correctness ---------- */
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function syncHud(){
+  $("repVal").textContent=S.reps;
+  $("repGoal").textContent="/"+S.rx.reps;
+  $("setLbl").textContent="Reps · Set "+S.set+"/"+S.rx.sets;
+  $("sessionMeta").textContent="Session time "+fmtTime(S.seconds)+
+    " · Min "+(S.min==null?"–":S.min+"°")+" · Max "+(S.max==null?"–":S.max+"°")+
+    (S.min!=null&&S.max!=null?" · ROM range "+(S.max-S.min)+"°":"");
+}
+function updateAngle(rawA,confident){
+  var a=filterAngle(rawA);
+  if(a==null)return;
+  a=Math.round(a);
+  S.trend=S.prevAngle==null?0:(progressOf(a)-progressOf(S.prevAngle))*100;
+  S.prevAngle=a;S.angle=a;S.confident=confident;
+  $("angleVal").textContent=a;
+  $("romBadge").classList.toggle("lowconf",!confident);
+  var pct=progressOf(a);
+  $("progBar").style.width=Math.round(pct*100)+"%";
+  if(S.running&&confident){
+    if(S.min==null||a<S.min)S.min=a;
+    if(S.max==null||a>S.max)S.max=a;
+    if(pct>S.peak)S.peak=pct;
+    if(Date.now()-S.lastSample>450){S.lastSample=Date.now();
+      S.samples.push({t:S.seconds+(Date.now()%1000)/1000,a:a});
+      if(S.samples.length>320)S.samples.shift()}
+    milestoneVoice(a,pct);
+    countRep(a);
+    /* partial movement thirumba vandha = no rep */
+    if(S.phase==="wait"&&pct>=0.65)S.partialArmed=true;
+    else if(S.phase==="wait"&&S.partialArmed&&pct<=0.2){
+      S.partialArmed=false;S.noReps++;S.peak=0;
+      setFeedback("<b>No rep pa</b> — target reach aagala. Konjam innum ponga, approm count aagum.","red",3000);
+    }
+  }
+  updateCorrectness(a,pct,confident);
+  syncHud();updateClinical(false);
+}
+function milestoneVoice(a,pct){
+  /* Tamil voice tells ROM as patient moves: 50% / 75% / target */
+  [[0.5,"m50"],[0.75,"m75"]].forEach(function(m){
+    if(pct>=m[0]&&!S.milestones[m[1]]){
+      S.milestones[m[1]]=true;
+      speak(a+" டிகிரி பா, கொஞ்சம் இன்னும் போங்க.");
+    }
+  });
+  if(pct<0.25)S.milestones={};
+}
+function updateCorrectness(a,pct,confident){
+  if(Date.now()<S.fbOverrideUntil)return;
+  if(!S.running){return}
+  if(!confident){
+    setFeedback("<b>Body clear-a theriyala pa.</b> Full body frame-la vandha dhaan ROM count aagum.","yellow");return;
+  }
+  if(S.phase==="up"||S.phase==="down"){
+    if(effHold()>0&&!S.holdDone){
+      var left=Math.ceil(effHold()-(Date.now()-S.holdStart)/1000);
+      if(left<=0){S.holdDone=true;
+        setFeedback("<b>Correct ✓ Hold mudinjachu!</b> Ippo slow-a starting position-ku vaanga. ROM "+a+"°.","green");
+        speak("சூப்பர் பா, ஹோல்ட் முடிஞ்சாச்சு. மெதுவா திரும்ப வாங்க.",true);
+      }else setFeedback("<b>Hold pannunga… "+left+"</b> — target-la asaiyaama nikkanum. ROM "+a+"°.","yellow");
+      return;
+    }
+    setFeedback("<b>Correct ✓</b> Target reach aachu ("+a+"°). Slow-a thirumba vaanga.","green");return;
+  }
+  if(S.postureIssues>=2){
+    setFeedback("<b>Posture sari illa pa</b> — ner-a nillunga, shoulder level sari pannunga.","red");
+    var now=Date.now();
+    if(now-S.lastCorrectVoice>9000){S.lastCorrectVoice=now;
+      speak("போஸ்சர் சரி இல்ல பா. நேரா நில்லுங்க.")}
+  }else if(pct>=0.85)setFeedback("<b>Correct ✓</b> Target pakkathula — konjam innum. ROM "+a+"°.","green");
+  else if(pct>=0.5)setFeedback("<b>Konjam innum pa.</b> Ippo "+a+"°, target "+S.rx.angle+"°.","yellow");
+  else if(pct>=0.2)setFeedback("<b>Movement start aachu.</b> Slow-a target pakkam ponga. ROM "+a+"°.","yellow");
+  else setFeedback("<b>Ready pa.</b> "+ex().how,"");
+}
+function countRep(a){
+  var e=ex(),th=thresholds();
+  if(e.dir==="up"){
+    if(S.phase!=="up"&&a>=th.high){S.phase="up";onTarget(a)}
+    else if(S.phase==="up"&&a<=th.low)finishRep();
+  }else{
+    if(S.phase!=="down"&&a<=th.low){S.phase="down";onTarget(a)}
+    else if(S.phase==="down"&&a>=th.high)finishRep();
+  }
+}
+function onTarget(a){
+  S.partialArmed=false;
+  if(S.firstPeak==null)S.firstPeak=a;
+  if(S.bestPeak==null||(ex().dir==="up"?a>S.bestPeak:a<S.bestPeak))S.bestPeak=a;
+  S.holdStart=Date.now();S.holdDone=effHold()<=0;
+  speak("டார்கெட் வந்தாச்சு பா, "+a+" டிகிரி."+(effHold()>0?" ஹோல்ட் பண்ணுங்க.":""),true);
+  setFeedback("<b>Target reach aachu! ROM "+a+"°.</b>"+(effHold()>0?" Angaye <b>"+effHold()+" second hold</b> pannunga…":" Slow-a thirumba vaanga."),"green",1200);
+}
+function finishRep(){
+  S.phase="wait";S.attempts++;S.milestones={};
+  if(!S.holdDone){
+    S.peak=0;S.noReps++;
+    setFeedback("<b>Hold miss aachu pa</b> — rep count aagala. Target-la "+effHold()+"s ninnu marupadiyum pannunga.","red",3500);
+    speak("ஹோல்ட் பண்ண மறந்துட்டீங்க பா. டார்கெட்ல கொஞ்ச நேரம் நில்லுங்க.",true);
+    return;
+  }
+  if(S.peak>=0.9&&S.postureIssues<2)S.goodReps++;
+  S.peak=0;S.reps++;S.totalReps++;
+  if(S.reps>=S.rx.reps){
+    if(S.set<S.rx.sets){
+      setFeedback("<b>Set "+S.set+" mudinjachu! 🎉</b> Konjam rest edunga, approm Set "+(S.set+1)+" start pannunga.","green",5000);
+      speak("செட் "+S.set+" முடிஞ்சாச்சு பா. கொஞ்சம் ரெஸ்ட் எடுங்க.",true);
+      S.set++;S.reps=0;syncHud();return;
+    }
+    setFeedback("<b>Ellame mudinjachu pa! 🎉</b> "+S.rx.sets+" sets × "+S.rx.reps+" reps complete. ⚙ Settings-la report paarunga.","green",8000);
+    speak("எல்லாமே முடிஞ்சாச்சு பா, சூப்பர்!",true);
+    syncHud();return;
+  }
+  setFeedback("<b>Rep "+S.reps+"/"+S.rx.reps+" mudinjachu</b> (Set "+S.set+"/"+S.rx.sets+"). Adhe speed-la continue pannunga.","green",2500);
+  speak(S.reps%5===0?S.reps+" ரெப் முடிஞ்சாச்சு பா, சூப்பர்!":String(S.reps),true);
+  syncHud();
+}
+
+/* ---------- Clinical HUD (Settings drawer-la mattum) ---------- */
+function trainingPhase(){
+  if(!S.running)return["PAUSED","Start press pannunga"];
+  if(S.phase==="up"||S.phase==="down")
+    return effHold()>0&&!S.holdDone?["HOLD","target-la nillunga"]:["TARGET ✓","slow-a thirumba vaanga"];
+  var pct=S.angle==null?0:progressOf(S.angle);
+  if(pct<0.15)return["READY","movement start pannunga"];
+  var toward=S.trend>0.4,away=S.trend<-0.4;
+  if(toward)return ex().dir==="up"?["ELEVATING","mela pogudhu"]:["FLEXING","madakkureenga"];
+  if(away)return ex().dir==="up"?["LOWERING","keezha erakkureenga"]:["EXTENDING","neettureenga"];
+  return["STEADY","asaiyaama nikkeenga"];
+}
+function motionQuality(){
+  if(S.angle==null)return null;
+  var q=100-S.postureIssues*16-(S.confident?0:28);
+  if(S.attempts>0)q-=Math.round((1-S.goodReps/Math.max(1,S.attempts))*22);
+  if(S.noReps>0)q-=Math.min(15,S.noReps*4);
+  if(S.confidence!=null&&!S.demo)q-=Math.round(Math.max(0,0.85-S.confidence)*30);
+  return clamp(Math.round(q),5,100);
+}
+function sideHint(){
+  if(S.joint==="knee"||S.joint==="hip"||S.joint==="ankle")return "side view-la nillunga, angle clear-a theriyum";
+  if(S.joint==="elbow"||S.joint==="wrist")return "kai camera pakkam, side view best";
+  if(S.joint==="neck"||S.joint==="back")return "front view ok, ner-a nillunga";
+  return "front / side rendu ok";
+}
+function drawMiniSkeleton(){
+  var c=$("miniSkel");if(!c)return;var g=c.getContext("2d"),W=c.width,H=c.height;
+  g.clearRect(0,0,W,H);
+  g.fillStyle="#04141a";g.fillRect(0,0,W,H);
+  g.fillStyle="#7fa8a0";g.font="700 17px 'Hind Madurai',sans-serif";g.textAlign="center";
+  g.fillText("DETECTED",W/2,26);g.fillText("LANDMARKS",W/2,48);
+  var lm=S.landmarks;
+  if(!lm){g.fillStyle="#5a7d76";g.font="600 16px 'Hind Madurai',sans-serif";
+    g.fillText("person theriyala",W/2,H/2);return}
+  function X(p){return 18+p.x*(W-36)} function Y(p){return 62+p.y*(H-84)}
+  g.strokeStyle="rgba(46,230,168,.95)";g.lineWidth=3.4;g.lineCap="round";
+  CONNECTIONS.forEach(function(cn){var a=lm[cn[0]],b=lm[cn[1]];
+    if(!a||!b||(a.visibility||0)<0.3||(b.visibility||0)<0.3)return;
+    g.beginPath();g.moveTo(X(a),Y(a));g.lineTo(X(b),Y(b));g.stroke()});
+  if(lm[0]&&(lm[0].visibility||0)>0.3){var sm=mid(lm[11],lm[12]);
+    g.beginPath();g.moveTo(X(sm),Y(sm));g.lineTo(X(lm[0]),Y(lm[0]));g.stroke()}
+  BODY_POINTS.forEach(function(i){var p=lm[i];if(!p||(p.visibility||0)<0.3)return;
+    g.fillStyle="#b9ffe2";g.beginPath();g.arc(X(p),Y(p),4.6,0,7);g.fill()});
+  var v=vertexPoint(lm);
+  if(v){g.strokeStyle="#ffc24d";g.lineWidth=3.4;g.beginPath();g.arc(X(v),Y(v),11,0,7);g.stroke()}
+}
+function drawRomGraph(){
+  var c=$("romGraph");if(!c)return;var g=c.getContext("2d"),W=c.width,H=c.height;
+  g.clearRect(0,0,W,H);g.fillStyle="#04141a";g.fillRect(0,0,W,H);
+  var padL=58,padR=18,padT=22,padB=34,iw=W-padL-padR,ih=H-padT-padB;
+  g.strokeStyle="rgba(87,200,255,.18)";g.lineWidth=1;
+  [0,0.5,1].forEach(function(f){var y=padT+ih*f;
+    g.beginPath();g.moveTo(padL,y);g.lineTo(W-padR,y);g.stroke();
+    g.fillStyle="#7fa8a0";g.font="600 19px 'Hind Madurai',sans-serif";g.textAlign="right";
+    g.fillText(Math.round(180-180*f)+"°",padL-8,y+6)});
+  /* target dashed line */
+  var ty=padT+ih*(1-clamp(S.rx.angle,0,180)/180);
+  g.strokeStyle="#ffc24d";g.lineWidth=2.4;g.setLineDash([9,8]);
+  g.beginPath();g.moveTo(padL,ty);g.lineTo(W-padR,ty);g.stroke();g.setLineDash([]);
+  g.fillStyle="#ffc24d";g.textAlign="left";g.font="700 19px 'Hind Madurai',sans-serif";
+  g.fillText("Target "+S.rx.angle+"°",padL+8,ty-9);
+  if(S.samples.length<2){
+    g.fillStyle="#7fa8a0";g.textAlign="center";g.font="600 21px 'Hind Madurai',sans-serif";
+    g.fillText("Exercise start panna graph varum pa",W/2,H/2+8);return;
+  }
+  var t0=S.samples[0].t,t1=Math.max(t0+8,S.samples[S.samples.length-1].t);
+  function px(smp){return padL+iw*(smp.t-t0)/(t1-t0)}
+  function py(a){return padT+ih*(1-clamp(a,0,180)/180)}
+  g.beginPath();
+  S.samples.forEach(function(smp,i){i?g.lineTo(px(smp),py(smp.a)):g.moveTo(px(smp),py(smp.a))});
+  g.strokeStyle="#2ee6a8";g.lineWidth=4;g.lineJoin="round";g.stroke();
+  g.lineTo(px(S.samples[S.samples.length-1]),padT+ih);g.lineTo(padL,padT+ih);g.closePath();
+  g.fillStyle="rgba(46,230,168,.16)";g.fill();
+  var last=S.samples[S.samples.length-1];
+  g.fillStyle="#2ee6a8";g.beginPath();g.arc(px(last),py(last.a),7,0,7);g.fill();
+  g.strokeStyle="#eafff5";g.lineWidth=2.4;g.stroke();
+}
+function updateClinical(force){
+  var now=Date.now();
+  if(!force&&now-S.lastClinical<220)return;
+  S.lastClinical=now;
+  $("hudJointLbl").textContent=jointLabel()+" · "+ex().name;
+  $("hudAngle").textContent=S.angle==null?"–":S.angle;
+  var delta=0;
+  if(S.firstPeak!=null&&S.bestPeak!=null)
+    delta=ex().dir==="up"?S.bestPeak-S.firstPeak:S.firstPeak-S.bestPeak;
+  $("hudDelta").textContent=(delta>0?"+":"")+delta+"°";
+  var ph=trainingPhase();
+  $("hudPhase").innerHTML=ph[0]+" <small>"+ph[1]+"</small>";
+  $("hudValid").textContent=S.totalReps+" valid · set "+S.reps+"/"+S.rx.reps;
+  $("hudNoRep").textContent=S.noReps;
+  var q=motionQuality();
+  $("hudQuality").textContent=q==null?"–":q+" / 100";
+  var bio=$("hudBio");
+  if(S.angle==null)bio.innerHTML="— <small>camera start panna theriyum</small>";
+  else if(!S.confident)bio.innerHTML="WEAK TRACKING <small>full body frame-la vaanga</small>";
+  else if(S.postureIssues>=2)bio.innerHTML="CHECK POSTURE <small>ner-a nillunga, shoulder level sari pannunga</small>";
+  else bio.innerHTML="✓ NORMAL BIOMECHANICS <small>smooth movement, posture steady</small>";
+  bio.style.color=(!S.confident||S.postureIssues>=2)&&S.angle!=null?"var(--amber)":"var(--mint)";
+  $("hudSide").innerHTML=(S.angle==null?"–":S.angle)+"° <small>"+sideHint()+"</small>";
+  $("hudExName").textContent=ex().name+" · Set "+S.set+"/"+S.rx.sets;
+  $("hudRepCount").textContent=S.reps+"/"+S.rx.reps+" reps";
+  var key=S.reps+"|"+S.noReps+"|"+S.rx.reps;
+  if(key!==S.segKey){S.segKey=key;
+    var seg=$("repSegs");seg.innerHTML="";
+    for(var i=0;i<S.rx.reps;i++){var d=document.createElement("i");
+      if(i<S.reps)d.className="on";seg.appendChild(d)}
+    for(var j=0;j<Math.min(S.noReps,10);j++){var n=document.createElement("i");
+      n.className="no";seg.appendChild(n)}
+  }
+  $("hudConf").textContent=S.demo?"Demo":(S.confidence==null?"–":Math.round(S.confidence*100)+"%");
+  $("hudFps").textContent=S.fps?S.fps+" FPS":"–";
+  $("hudWho").textContent=S.name||"Patient";
+  $("graphTarget").textContent="Target "+S.rx.angle+"°";
+  $("graphStart").textContent=S.samples.length?"Start "+S.samples[0].a+"°":"Start –°";
+  $("graphBest").textContent=S.bestPeak==null?"Best –°":"Best "+S.bestPeak+"°";
+  if(!$("drawer").hidden){drawMiniSkeleton();drawRomGraph()}
+}
+
+/* ---------- Session ---------- */
+function startSession(){
+  if(S.running)return;
+  S.running=true;$("pauseBtn").textContent="⏸ Pause";
+  clearInterval(S.timerId);
+  S.timerId=setInterval(function(){S.seconds++;syncHud()},1000);
+}
+function pauseSession(){
+  S.running=false;$("pauseBtn").textContent="▶ Start";
+  clearInterval(S.timerId);
+}
+$("pauseBtn").onclick=function(){
+  if(S.running){pauseSession();setFeedback("<b>Pause aachu pa.</b> Ready-na Start press pannunga.","",3000);
+    speak("பாஸ் ஆயிடுச்சு பா.",true)}
+  else{startSession();setFeedback("<b>Start!</b> "+ex().name+" slow-a pannunga, ROM + reps naan sollren.","green",3000);
+    speak("ஸ்டார்ட் பா. மெதுவா பண்ணுங்க, நான் ரோம் சொல்றேன்.",true)}
+};
+$("resetBtn").onclick=function(){
+  S.min=null;S.max=null;S.reps=0;S.set=1;S.totalReps=0;S.goodReps=0;S.attempts=0;
+  S.peak=0;S.phase="wait";S.seconds=0;S.milestones={};S.noReps=0;S.samples=[];S.firstPeak=null;S.bestPeak=null;S.partialArmed=false;S.segKey="";syncHud();updateClinical(true);
+  setFeedback("<b>Reset aachu pa.</b> Fresh-a start pannunga.","",2500);
+};
+
+/* ---------- Camera + MediaPipe Pose ---------- */
+var video=$("video"),overlay=$("overlay"),octx=overlay.getContext("2d");
+var stream=null,pose=null,poseBusy=false,rafId=null,lastOverlaySize="";
+function sizeOverlay(){
+  var r=$("patient").getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
+  overlay.width=Math.max(2,r.width*d);overlay.height=Math.max(2,r.height*d);
+}
+function sizeOverlayIfNeeded(){
+  var r=$("patient").getBoundingClientRect(),k=Math.round(r.width)+"x"+Math.round(r.height);
+  if(k!==lastOverlaySize){lastOverlaySize=k;sizeOverlay()}
+}
+window.addEventListener("resize",function(){lastOverlaySize="";sizeOverlayIfNeeded()});
+
+function drawSkeleton(lm){
+  sizeOverlayIfNeeded();
+  var W=overlay.width,H=overlay.height;
+  octx.clearRect(0,0,W,H);
+  if(!lm)return;
+  /* map landmarks into object-fit:cover space so points sit exactly on the body */
+  var vw=video.videoWidth||3,vh=video.videoHeight||4;
+  var scale=Math.max(W/vw,H/vh),dw=vw*scale,dh=vh*scale,ox=(W-dw)/2,oy=(H-dh)/2;
+  if(S.demo){dw=W;dh=H;ox=0;oy=0}
+  function X(p){return ox+p.x*dw} function Y(p){return oy+p.y*dh}
+  octx.lineCap="round";octx.lineJoin="round";
+  /* lines: dark outline first, then bright mint — clear on any background */
+  [0,1].forEach(function(pass){
+    CONNECTIONS.forEach(function(c){
+      var a=lm[c[0]],b=lm[c[1]];if(!a||!b)return;
+      if((a.visibility||0)<0.35||(b.visibility||0)<0.35)return;
+      octx.strokeStyle=pass?"rgba(46,230,168,.95)":"rgba(2,30,24,.75)";
+      octx.lineWidth=Math.max(3,W*0.009)+(pass?0:Math.max(3,W*0.006));
+      octx.beginPath();octx.moveTo(X(a),Y(a));octx.lineTo(X(b),Y(b));octx.stroke();
+    });
+  });
+  /* neck line from shoulder midpoint (no face dots) */
+  var sm=mid(lm[11],lm[12]);
+  if(lm[0]&&(lm[0].visibility||0)>0.35){
+    octx.strokeStyle="rgba(46,230,168,.8)";octx.lineWidth=Math.max(3,W*0.008);
+    octx.beginPath();octx.moveTo(X(sm),Y(sm));
+    octx.lineTo(X({x:lm[0].x,y:lm[0].y+0.035}),Y({x:lm[0].x,y:lm[0].y+0.035}));octx.stroke();
+  }
+  /* joint points */
+  BODY_POINTS.forEach(function(i){
+    var p=lm[i];if(!p||(p.visibility||0)<0.35)return;
+    octx.fillStyle="#ffffff";octx.beginPath();
+    octx.arc(X(p),Y(p),Math.max(4.5,W*0.011),0,7);octx.fill();
+    octx.strokeStyle="#0a7a5c";octx.lineWidth=2.5;octx.stroke();
+  });
+  /* selected joint: coral arms + amber ring + angle label */
+  var j=JOINTS[S.joint],v=vertexPoint(lm);
+  if(v){
+    if(!j.special){
+      var a=lm[j.a[S.side]],c=lm[j.c[S.side]];
+      octx.strokeStyle="rgba(2,30,24,.8)";octx.lineWidth=Math.max(7,W*0.018);
+      octx.beginPath();octx.moveTo(X(a),Y(a));octx.lineTo(X(v),Y(v));octx.lineTo(X(c),Y(c));octx.stroke();
+      octx.strokeStyle="#ff7a59";octx.lineWidth=Math.max(4.5,W*0.012);
+      octx.beginPath();octx.moveTo(X(a),Y(a));octx.lineTo(X(v),Y(v));octx.lineTo(X(c),Y(c));octx.stroke();
+      /* angle arc */
+      var a1=Math.atan2(Y(a)-Y(v),X(a)-X(v)),a2=Math.atan2(Y(c)-Y(v),X(c)-X(v));
+      octx.strokeStyle="#ffc24d";octx.lineWidth=Math.max(3,W*0.007);
+      octx.beginPath();octx.arc(X(v),Y(v),Math.max(26,W*0.055),a1,a2,false);octx.stroke();
+    }
+    octx.strokeStyle="#ffc24d";octx.lineWidth=4;
+    octx.beginPath();octx.arc(X(v),Y(v),Math.max(16,W*0.036),0,7);octx.stroke();
+    octx.fillStyle="#ffc24d";octx.beginPath();octx.arc(X(v),Y(v),Math.max(5,W*0.013),0,7);octx.fill();
+    if(S.angle!=null){
+      var label=jointLabel()+" "+S.angle+"°";
+      octx.font="800 "+Math.max(15,W*0.032)+"px 'Hind Madurai',sans-serif";
+      var tw=octx.measureText(label).width,pad=10;
+      var lx=clamp(X(v)+22,6,W-tw-pad*2-6),ly=clamp(Y(v)-16,26,H-10);
+      octx.save();
+      if($("patient").classList.contains("mirrored")){
+        octx.translate(2*(lx+(tw+pad*2)/2),0);octx.scale(-1,1); /* keep label readable in mirror */
+      }
+      octx.fillStyle="rgba(3,20,24,.88)";
+      octx.beginPath();
+      if(octx.roundRect)octx.roundRect(lx,ly-24,tw+pad*2,34,10);else octx.rect(lx,ly-24,tw+pad*2,34);
+      octx.fill();
+      octx.strokeStyle="#ffc24d";octx.lineWidth=2;octx.stroke();
+      octx.fillStyle="#ffe9bd";octx.textAlign="left";
+      octx.fillText(label,lx+pad,ly);
+      octx.restore();
+    }
+  }
+}
+function countFps(){
+  var now=Date.now();
+  if(!S.fpsSince)S.fpsSince=now;
+  S.fpsFrames++;
+  if(now-S.fpsSince>=1000){S.fps=S.fpsFrames;S.fpsFrames=0;S.fpsSince=now}
+}
+function onPoseResults(res){
+  poseBusy=false;
+  if(!S.camOn)return;
+  countFps();
+  if(res&&res.poseLandmarks&&res.poseLandmarks.length){
+    smoothLm=filterLandmarks(res.poseLandmarks,smoothLm);
+    var world=res.poseWorldLandmarks&&res.poseWorldLandmarks.length?res.poseWorldLandmarks:null;
+    if(world)smoothWorld=filterLandmarks(world,smoothWorld);
+    S.landmarks=smoothLm;S.world=smoothWorld;
+    S.confidence=BODY_POINTS.reduce(function(sum,i){return sum+(smoothLm[i].visibility||0)},0)/BODY_POINTS.length;
+    var check=bodyCheck(smoothLm);
+    var posture=postureCheck(smoothLm);
+    drawSkeleton(smoothLm);
+    /* 3D world landmarks for angle when available — camera angle affects it less */
+    var a=computeAngle(smoothWorld||smoothLm);
+    updateAngle(a,check.ok);
+    if(!check.ok){setWarn(check.msg);setStatus("Full body theriyala","bad")}
+    else{
+      setWarn("");
+      setStatus("Person kandupidichachu ✓","live");
+      if(posture&&Date.now()>S.fbOverrideUntil&&S.phase==="wait"&&progressOf(S.angle||0)<0.2)
+        setFeedback("<b>Posture check:</b> "+posture+".","yellow");
+    }
+    setCharTag(true);
+  }else{
+    S.landmarks=null;S.confidence=null;drawSkeleton(null);
+    setWarn("⚠ Weak tracking pa — move back into frame, full body theriyanum");
+    setStatus("Person theriyala…","bad");
+    setCharTag(false);
+  }
+}
+function initPose(){
+  if(pose)return true;
+  if(typeof Pose==="undefined")return false;
+  try{
+    pose=new Pose({locateFile:function(f){return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f}});
+    var heavy=(navigator.hardwareConcurrency||4)>=6;
+    pose.setOptions({modelComplexity:heavy?2:1,smoothLandmarks:false,
+      minDetectionConfidence:0.6,minTrackingConfidence:0.6});
+    pose.onResults(onPoseResults);
+    return true;
+  }catch(e){return false}
+}
+function frameLoop(){
+  if(!S.camOn)return;
+  if(pose&&!poseBusy&&video.readyState>=2){
+    poseBusy=true;
+    pose.send({image:video}).catch(function(){poseBusy=false});
+  }
+  rafId=requestAnimationFrame(frameLoop);
+}
+function startCamera(){
+  $("camFail").hidden=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $("camFail").hidden=false;
+    $("camFailTxt").innerHTML="Indha browser-la camera work aagadhu pa. <b>Chrome</b>-la open pannunga, illa demo paarunga.";
+    setStatus("Camera illa","bad");return;
+  }
+  setStatus("Camera permission kekkudhu…","");
+  navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1280},height:{ideal:960}},audio:false})
+  .then(function(s){
+    stream=s;video.srcObject=s;S.camOn=true;S.demo=false;syncDemoBtn();resetFilters();
+    $("patient").classList.add("live");
+    $("patient").classList.toggle("mirrored",S.facing==="user");
+    setStatus("Camera on — body tracking load aagudhu…","live");
+    setFeedback("<b>Camera on aachu "+(S.name?S.name+" ":"")+"pa.</b> Full body theriyura maari nillunga — ROM + reps naan sollren.","green",4000);
+    speak("கேமரா ஆன் ஆயிடுச்சு பா. முழு உடம்பும் தெரியுற மாதிரி நில்லுங்க. "+ex().voice,true);
+    return video.play();
+  })
+  .then(function(){
+    if(!S.camOn)return;
+    if(initPose())frameLoop();
+    else{
+      setStatus("Tracking load aagala","bad");
+      setWarn("⚠ Body tracking load aagala — internet check panni refresh pannunga");
+    }
+    startSession();
+    if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){S.wakeLock=w}).catch(function(){});
+  })
+  .catch(function(){
+    S.camOn=false;
+    $("camFail").hidden=false;
+    setStatus("Camera permission illa","bad");
+  });
+}
+function stopCamera(){
+  S.camOn=false;
+  if(rafId)cancelAnimationFrame(rafId);
+  if(stream)stream.getTracks().forEach(function(t){t.stop()});
+  stream=null;video.srcObject=null;S.landmarks=null;resetFilters();
+  $("patient").classList.remove("live");
+  drawSkeleton(null);setWarn("");
+  if(S.wakeLock){S.wakeLock.release().catch(function(){});S.wakeLock=null}
+}
+$("retryCam").onclick=startCamera;
+$("flipBtn").onclick=function(){
+  S.facing=S.facing==="user"?"environment":"user";
+  if(S.camOn){stopCamera();startCamera()}
+  else setFeedback("<b>Camera side maathiyachu.</b> Start press panna andha camera open aagum.","",2500);
+};
+
+/* ---------- Demo mode ---------- */
+function syncDemoBtn(){
+  $("demoBtn").setAttribute("aria-pressed",S.demo?"true":"false");
+  $("demoBtn").textContent=S.demo?"⏹ Demo stop":"▶ Demo mode";
+}
+function startDemo(){
+  if(S.camOn)stopCamera();
+  S.demo=true;S.usedDemo=true;syncDemoBtn();resetFilters();
+  $("camFail").hidden=true;
+  setStatus("Demo — sample movement","demo");
+  setWarn("");
+  setFeedback("<b>Demo mode pa.</b> Sample movement — ROM, reps, character mirror eppadi work aagum-nu paarunga.","",4000);
+  speak("டெமோ மோட் பா. இது சாம்பிள் மூவ்மென்ட்.",true);
+  startSession();
+}
+function stopDemo(){
+  S.demo=false;syncDemoBtn();S.landmarks=null;drawSkeleton(null);
+  setStatus("Camera off","");
+}
+$("demoBtn").onclick=function(){S.demo?stopDemo():startDemo()};
+$("failDemo").onclick=startDemo;
+function demoK(t){var k=(Math.sin(t*0.00085-Math.PI/2)+1)/2;return Math.min(1,k*1.35)}
+function demoAngle(t){
+  var e=ex(),th=thresholds(),k=demoK(t);
+  return e.dir==="up"?th.low+(th.target-th.low)*k:th.high-(th.high-th.target)*k;
+}
+
+/* ---------- Enter app: name -> fullscreen -> camera auto ---------- */
+function enterApp(withDemo){
+  S.name=$("nameInput").value.trim();
+  $("whoName").textContent=S.name||"Patient";
+  syncSideUI();syncHud();
+  if(!S.inApp){
+    S.inApp=true;
+    /* move character canvas + tag into the side panel */
+    $("charPanel").appendChild($("charCanvas"));
+    $("charPanel").appendChild($("charTag"));
+    $("setup").hidden=true;
+    $("app").hidden=false;
+    lastOverlaySize="";sizeOverlayIfNeeded();
+    if(document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen().catch(function(){});
+  }
+  if(withDemo)startDemo();else startCamera();
+}
+$("setupStart").onclick=function(){enterApp(false)};
+$("setupDemo").onclick=function(){enterApp(true)};
+$("nameInput").addEventListener("keydown",function(e){if(e.key==="Enter")enterApp(false)});
+
+/* ---------- Dr.Kichi character (3D-style, mirrors patient) ---------- */
+var charC=$("charCanvas"),cctx=charC.getContext("2d");
+function setCharTag(mirroring){
+  $("charTag").classList.toggle("mirror",!!mirroring);
+  $("charTagTxt").textContent=mirroring?"Dr.Kichi — unga movement mirror":"Dr.Kichi — demo movement";
+}
+function demoPose(t){
+  var k=(Math.sin(t*0.00085-Math.PI/2)+1)/2,e=ex().id;
+  var p={head:[.5,.115],shL:[.37,.245],shR:[.63,.245],hipL:[.43,.52],hipR:[.57,.52],
+         kneeL:[.43,.745],kneeR:[.57,.745],ankL:[.43,.955],ankR:[.57,.955],
+         elL:[.325,.425],wrL:[.315,.59],elR:[.675,.425],wrR:[.685,.59],
+         z:{shL:0,shR:0,elL:0,elR:0,wrL:0,wrR:0,hipL:0,hipR:0,kneeL:0,kneeR:0,ankL:0,ankR:0}};
+  if(e==="sh-flex"||e==="sh-abd"){
+    var ang=(8+152*k)*Math.PI/180;
+    p.elR=[.63+Math.sin(ang)*.155,.245+Math.cos(ang)*.155];
+    p.wrR=[p.elR[0]+Math.sin(ang)*.14,p.elR[1]+Math.cos(ang)*.14];
+  }else if(e==="el-flex"){
+    var bend=k*2.25;
+    p.wrR=[.675-Math.sin(bend)*.15,.425-Math.cos(bend)*.15];
+  }else if(e==="knee-flex"){
+    p.ankR=[.57+Math.sin(k*2.0)*.15,.745+Math.cos(k*2.0)*.21];
+  }else if(e==="sts"){
+    var drop=(1-k)*.165;
+    p.head=[.5,.115+drop];p.shL=[.395,.245+drop];p.shR=[.605,.245+drop];
+    p.hipL=[.44,.52+drop];p.hipR=[.56,.52+drop];
+    p.kneeL=[.375,.73];p.kneeR=[.625,.73];
+    p.elL=[.315,.425+drop];p.wrL=[.30,.58+drop];p.elR=[.685,.425+drop];p.wrR=[.70,.58+drop];
+  }else if(e==="neck"){
+    var tilt=(k-.5)*.15;
+    p.head=[.5+tilt,.115-Math.abs(tilt)*.22];
+  }
+  return p;
+}
+function mirrorPose(lm){
+  function pt(i){var p=lm[i];return[S.facing==="user"?1-p.x:p.x,p.y]}
+  var idx=[0,11,12,13,14,15,16,23,24,25,26,27,28,31,32],pts={};
+  idx.forEach(function(i){pts[i]=pt(i)});
+  var xs=idx.map(function(i){return pts[i][0]}),ys=idx.map(function(i){return pts[i][1]});
+  var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs);
+  var minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+  var w=Math.max(.18,maxX-minX),h=Math.max(.35,maxY-minY);
+  function n(i){return[.5+(pts[i][0]-(minX+maxX)/2)/w*.72,.05+(pts[i][1]-minY)/h*.90]}
+  function zz(i){return clamp(-(lm[i].z||0)*2.2,-1,1)} /* toward camera = nearer */
+  return{head:n(0),shL:n(11),shR:n(12),elL:n(13),elR:n(14),wrL:n(15),wrR:n(16),
+         hipL:n(23),hipR:n(24),kneeL:n(25),kneeR:n(26),ankL:n(27),ankR:n(28),toeL:n(31),toeR:n(32),
+         z:{shL:zz(11),shR:zz(12),elL:zz(13),elR:zz(14),wrL:zz(15),wrR:zz(16),
+            hipL:zz(23),hipR:zz(24),kneeL:zz(25),kneeR:zz(26),ankL:zz(27),ankR:zz(28)}};
+}
+function demoLandmarks(t){
+  var p=demoPose(t),lm=[];
+  for(var i=0;i<33;i++)lm.push({x:.5,y:.5,z:0,visibility:0});
+  function set(i,q){lm[i]={x:clamp(.5+(q[0]-.5)*1.28,.03,.97),y:q[1],z:0,visibility:1}}
+  set(0,p.head);set(11,p.shL);set(12,p.shR);set(13,p.elL);set(14,p.elR);
+  set(15,p.wrL);set(16,p.wrR);set(19,p.wrL);set(20,p.wrR);
+  set(23,p.hipL);set(24,p.hipR);set(25,p.kneeL);set(26,p.kneeR);
+  set(27,p.ankL);set(28,p.ankR);set(31,[p.ankL[0],p.ankL[1]+.02]);set(32,[p.ankR[0],p.ankR[1]+.02]);
+  return lm;
+}
+var charSmooth=null;
+function smoothCharPose(p){
+  var keys=["head","shL","shR","elL","elR","wrL","wrR","hipL","hipR","kneeL","kneeR","ankL","ankR","toeL","toeR"];
+  if(!charSmooth){charSmooth={z:{}};keys.forEach(function(k){charSmooth[k]=p[k]?p[k].slice():null});
+    Object.keys(p.z||{}).forEach(function(k){charSmooth.z[k]=p.z[k]});return charSmooth}
+  keys.forEach(function(k){
+    if(!p[k])return;
+    if(!charSmooth[k]){charSmooth[k]=p[k].slice();return}
+    var d=Math.hypot(p[k][0]-charSmooth[k][0],p[k][1]-charSmooth[k][1]);
+    var a=d>0.25?0.85:0.42; /* snap on big change, glide on normal movement */
+    charSmooth[k][0]+=(p[k][0]-charSmooth[k][0])*a;
+    charSmooth[k][1]+=(p[k][1]-charSmooth[k][1])*a;
+  });
+  Object.keys(p.z||{}).forEach(function(k){
+    charSmooth.z[k]=(charSmooth.z[k]||0)+((p.z[k]||0)-(charSmooth.z[k]||0))*0.42});
+  return charSmooth;
+}
+function drawCharacter(t){
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var cw=charC.clientWidth,ch=charC.clientHeight;
+  if(!cw||!ch)return;
+  if(charC.width!==Math.round(cw*dpr)||charC.height!==Math.round(ch*dpr)){
+    charC.width=Math.round(cw*dpr);charC.height=Math.round(ch*dpr);
+  }
+  var W=charC.width,H=charC.height;
+  cctx.clearRect(0,0,W,H);
+
+  /* ---- detailed gym backdrop ---- */
+  var bg=cctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#cfe7ec");bg.addColorStop(0.44,"#eef4ec");
+  bg.addColorStop(0.46,"#d8c3a5");bg.addColorStop(1,"#9a7c5c");
+  cctx.fillStyle=bg;cctx.fillRect(0,0,W,H);
+  /* tall windows with daylight + distant buildings */
+  for(var wi=0;wi<3;wi++){
+    var wx=W*(0.045+wi*0.325),wy=H*0.035,ww=W*0.27,wh=H*0.40;
+    var wg=cctx.createLinearGradient(wx,wy,wx,wy+wh);
+    wg.addColorStop(0,"#fdf6dd");wg.addColorStop(0.55,"#cfe9ef");wg.addColorStop(1,"#a9c8c4");
+    cctx.fillStyle=wg;cctx.fillRect(wx,wy,ww,wh);
+    cctx.fillStyle="rgba(120,150,155,.35)";
+    cctx.fillRect(wx+ww*0.08,wy+wh*0.42,ww*0.20,wh*0.58);
+    cctx.fillRect(wx+ww*0.55,wy+wh*0.30,ww*0.26,wh*0.70);
+    cctx.fillStyle="rgba(90,140,110,.4)";
+    cctx.beginPath();cctx.ellipse(wx+ww*0.78,wy+wh*0.88,ww*0.30,wh*0.16,0,0,7);cctx.fill();
+    cctx.strokeStyle="rgba(70,95,100,.75)";cctx.lineWidth=Math.max(2,W*0.008);
+    cctx.strokeRect(wx,wy,ww,wh);
+    cctx.lineWidth=Math.max(1.2,W*0.004);
+    cctx.beginPath();cctx.moveTo(wx+ww/2,wy);cctx.lineTo(wx+ww/2,wy+wh);
+    cctx.moveTo(wx,wy+wh*0.5);cctx.lineTo(wx+ww,wy+wh*0.5);cctx.stroke();
+    cctx.fillStyle="rgba(255,255,255,.20)";
+    cctx.beginPath();cctx.moveTo(wx,wy+wh);cctx.lineTo(wx+ww*0.45,wy);
+    cctx.lineTo(wx+ww*0.72,wy);cctx.lineTo(wx+ww*0.25,wy+wh);cctx.closePath();cctx.fill();
+  }
+  /* ceiling light bars */
+  cctx.fillStyle="rgba(255,252,230,.9)";
+  [0.16,0.5,0.84].forEach(function(fx){
+    cctx.beginPath();
+    if(cctx.roundRect)cctx.roundRect(W*fx-W*0.11,H*0.012,W*0.22,Math.max(3,H*0.008),4);
+    else cctx.rect(W*fx-W*0.11,H*0.012,W*0.22,Math.max(3,H*0.008));
+    cctx.fill();
+  });
+  /* treadmill silhouettes, soft in the back */
+  function treadmill(cx,scale,alpha){
+    cctx.save();cctx.translate(cx,H*0.462);cctx.scale(scale,scale);
+    cctx.fillStyle="rgba(45,55,60,"+alpha+")";
+    cctx.beginPath(); /* belt */
+    if(cctx.roundRect)cctx.roundRect(-W*0.13,-H*0.012,W*0.26,H*0.016,6);else cctx.rect(-W*0.13,-H*0.012,W*0.26,H*0.016);
+    cctx.fill();
+    cctx.fillRect(-W*0.125,-H*0.105,W*0.016,H*0.10); /* post */
+    cctx.beginPath(); /* console */
+    if(cctx.roundRect)cctx.roundRect(-W*0.155,-H*0.135,W*0.085,H*0.038,5);else cctx.rect(-W*0.155,-H*0.135,W*0.085,H*0.038);
+    cctx.fill();
+    cctx.strokeStyle="rgba(45,55,60,"+alpha+")";cctx.lineWidth=Math.max(2,W*0.007);
+    cctx.beginPath();cctx.moveTo(-W*0.115,-H*0.10);cctx.lineTo(W*0.02,-H*0.075);cctx.stroke();
+    cctx.restore();
+  }
+  treadmill(W*0.16,0.85,0.34);treadmill(W*0.86,0.95,0.30);
+  /* wooden floor: perspective planks + sheen */
+  cctx.strokeStyle="rgba(110,80,50,.35)";cctx.lineWidth=Math.max(1,W*0.003);
+  for(var fi=0;fi<=6;fi++){
+    cctx.beginPath();cctx.moveTo(W*(0.5+(fi-3)*0.10),H*0.462);
+    cctx.lineTo(W*(0.5+(fi-3)*0.30),H);cctx.stroke();
+  }
+  [0.52,0.60,0.70,0.83].forEach(function(fy){
+    cctx.beginPath();cctx.moveTo(0,H*fy);cctx.lineTo(W,H*fy);cctx.stroke();
+  });
+  var sheen=cctx.createRadialGradient(W/2,H*0.72,10,W/2,H*0.72,W*0.55);
+  sheen.addColorStop(0,"rgba(255,246,220,.35)");sheen.addColorStop(1,"rgba(255,246,220,0)");
+  cctx.fillStyle=sheen;cctx.fillRect(0,H*0.46,W,H*0.54);
+
+  var mirroring=!!(S.camOn&&S.landmarks);
+  var rawPose=mirroring?mirrorPose(S.landmarks):demoPose(t);
+  if(!rawPose.toeL)rawPose.toeL=[rawPose.ankL[0]-0.025,rawPose.ankL[1]+0.018];
+  if(!rawPose.toeR)rawPose.toeR=[rawPose.ankR[0]+0.025,rawPose.ankR[1]+0.018];
+  var p=smoothCharPose(rawPose);
+  setCharTag(mirroring);
+
+  /* coordinate mapping — keep real body proportions */
+  var bboxPts=[p.head,p.shL,p.shR,p.elL,p.elR,p.wrL,p.wrR,p.hipL,p.hipR,p.kneeL,p.kneeR,p.ankL,p.ankR,p.toeL,p.toeR];
+  var bx0=Math.min.apply(null,bboxPts.map(function(q){return q[0]}))-0.075;
+  var bx1=Math.max.apply(null,bboxPts.map(function(q){return q[0]}))+0.075;
+  var by0=Math.min.apply(null,bboxPts.map(function(q){return q[1]}))-0.105;
+  var by1=Math.max.apply(null,bboxPts.map(function(q){return q[1]}))+0.05;
+  var bboxW=Math.max(0.54,bx1-bx0),bboxH=Math.max(1.0,by1-by0);
+  var yScale=Math.min(H*0.97/bboxH,W*3.0);
+  var xScale=Math.min(yScale*0.84,W*0.96/bboxW);
+  var bcx=(bx0+bx1)/2,bcy=(by0+by1)/2;
+  var top=H/2-bcy*yScale;
+  function X(q){return W/2+(q[0]-bcx)*xScale}
+  function Y(q){return H/2+(q[1]-bcy)*yScale}
+  function P(q){return[X(q),Y(q)]}
+  function lerp(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
+  function sub(a,b){return[a[0]-b[0],a[1]-b[1]]}
+  function add(a,b){return[a[0]+b[0],a[1]+b[1]]}
+  function mul(a,k){return[a[0]*k,a[1]*k]}
+  function norm(a){var l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l]}
+  function perp(a){return[-a[1],a[0]]}
+  function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+  var shW=Math.max(24,dist(P(p.shL),P(p.shR)));   /* shoulder width px = body unit */
+  var z=p.z||{};
+  var breathe=1+Math.sin(t*0.0016)*0.012;
+
+  /* palette */
+  var SKIN={d:"#b96f45",m:"#e2a173",l:"#ffd9b8"};
+  var CLOTH={d:"#101216",m:"#262a31",l:"#4b525d"};
+  var CLOTH_FAR={d:"#0a0b0e",m:"#191c21",l:"#333943"};
+  var HAIR={d:"#1c110a",m:"#33200f",l:"#6b4526"};
+
+  /* tapered, shaded limb segment with fabric folds */
+  function capsule(a,b,w1,w2,pal,folds,foldAlpha){
+    var A=P(a),B=P(b),dir=norm(sub(B,A)),n=perp(dir);
+    var g=cctx.createLinearGradient(add(A,mul(n,-w1*0.6))[0],add(A,mul(n,-w1*0.6))[1],
+                                   add(A,mul(n,w1*0.6))[0],add(A,mul(n,w1*0.6))[1]);
+    g.addColorStop(0,pal.l);g.addColorStop(0.38,pal.m);g.addColorStop(1,pal.d);
+    cctx.fillStyle=g;
+    cctx.beginPath();
+    cctx.moveTo(add(A,mul(n,w1/2))[0],add(A,mul(n,w1/2))[1]);
+    cctx.lineTo(add(B,mul(n,w2/2))[0],add(B,mul(n,w2/2))[1]);
+    cctx.lineTo(add(B,mul(n,-w2/2))[0],add(B,mul(n,-w2/2))[1]);
+    cctx.lineTo(add(A,mul(n,-w1/2))[0],add(A,mul(n,-w1/2))[1]);
+    cctx.closePath();cctx.fill();
+    cctx.beginPath();cctx.arc(A[0],A[1],w1/2,0,7);cctx.fill();
+    cctx.beginPath();cctx.arc(B[0],B[1],w2/2,0,7);cctx.fill();
+    /* light edge + shadow edge */
+    cctx.lineCap="round";
+    cctx.strokeStyle="rgba(255,255,255,.20)";cctx.lineWidth=Math.max(1,w1*0.16);
+    cctx.beginPath();
+    cctx.moveTo(add(A,mul(n,-w1*0.30))[0],add(A,mul(n,-w1*0.30))[1]);
+    cctx.lineTo(add(B,mul(n,-w2*0.30))[0],add(B,mul(n,-w2*0.30))[1]);cctx.stroke();
+    cctx.strokeStyle="rgba(0,0,0,.28)";cctx.lineWidth=Math.max(1,w1*0.14);
+    cctx.beginPath();
+    cctx.moveTo(add(A,mul(n,w1*0.34))[0],add(A,mul(n,w1*0.34))[1]);
+    cctx.lineTo(add(B,mul(n,w2*0.34))[0],add(B,mul(n,w2*0.34))[1]);cctx.stroke();
+    /* fabric folds across the segment */
+    if(folds)for(var i=0;i<folds;i++){
+      var ft=0.22+0.56*(folds===1?0.5:i/(folds-1));
+      var C=lerp(A,B,ft),w=w1+(w2-w1)*ft;
+      cctx.strokeStyle="rgba(0,0,0,"+(foldAlpha||0.30)+")";
+      cctx.lineWidth=Math.max(1,w*0.055);
+      cctx.beginPath();
+      cctx.moveTo(add(C,mul(n,-w*0.42))[0],add(C,mul(n,-w*0.42))[1]);
+      cctx.quadraticCurveTo(add(C,mul(dir,w*0.20))[0],add(C,mul(dir,w*0.20))[1],
+                            add(C,mul(n,w*0.42))[0],add(C,mul(n,w*0.42))[1]);
+      cctx.stroke();
+      cctx.strokeStyle="rgba(255,255,255,.13)";
+      cctx.beginPath();
+      var C2=add(C,mul(dir,w*0.10));
+      cctx.moveTo(add(C2,mul(n,-w*0.40))[0],add(C2,mul(n,-w*0.40))[1]);
+      cctx.quadraticCurveTo(add(C2,mul(dir,w*0.18))[0],add(C2,mul(dir,w*0.18))[1],
+                            add(C2,mul(n,w*0.40))[0],add(C2,mul(n,w*0.40))[1]);
+      cctx.stroke();
+    }
+  }
+  function ellipseAt(C,rx,ry,rot,fill){
+    cctx.fillStyle=fill;cctx.beginPath();
+    cctx.ellipse(C[0],C[1],Math.max(0.6,rx),Math.max(0.6,ry),rot||0,0,7);cctx.fill();
+  }
+  function softBall(C,r,pal){
+    var g=cctx.createRadialGradient(C[0]-r*0.38,C[1]-r*0.42,r*0.12,C[0],C[1],r*1.08);
+    g.addColorStop(0,pal.l);g.addColorStop(0.55,pal.m);g.addColorStop(1,pal.d);
+    ellipseAt(C,r,r,0,g);
+  }
+
+  /* ---- ground shadow + floor reflection ---- */
+  var ankLp=P(p.ankL),ankRp=P(p.ankR);
+  var footMid=[(ankLp[0]+ankRp[0])/2,Math.max(ankLp[1],ankRp[1])+shW*0.16];
+  var shadowW=Math.abs(ankRp[0]-ankLp[0])/2+shW*0.55;
+  for(var si=3;si>=1;si--)
+    ellipseAt(footMid,shadowW*si/3,shW*0.13*si/3,0,"rgba(60,40,25,"+(0.10+ (3-si)*0.05)+")");
+  var refl=cctx.createLinearGradient(0,footMid[1],0,footMid[1]+shW*0.9);
+  refl.addColorStop(0,"rgba(40,35,35,.16)");refl.addColorStop(1,"rgba(40,35,35,0)");
+  ellipseAt([footMid[0],footMid[1]+shW*0.34],shadowW*0.8,shW*0.42,0,refl);
+
+  /* ---- hands with fingers ---- */
+  function hand(side,near){
+    var wr=side==="L"?p.wrL:p.wrR,el=side==="L"?p.elL:p.elR;
+    var Wp=P(wr),Ep=P(el),dir=norm(sub(Wp,Ep)),n=perp(dir);
+    var palmL=shW*0.235,palmW=shW*0.105;
+    var base=add(Wp,mul(dir,palmL*0.55));
+    var inward=side==="L"?1:-1;
+    /* fingers (behind palm edge) */
+    var flen=[0.72,0.88,0.82,0.62],foff=[-0.33,-0.11,0.11,0.33];
+    for(var i=0;i<4;i++){
+      var fb=add(base,mul(n,foff[i]*palmW*1.5));
+      var ang=(foff[i]*0.55);
+      var fd=norm(add(dir,mul(n,ang)));
+      var mid1=add(fb,mul(fd,palmL*flen[i]*0.55));
+      var fd2=norm(add(fd,mul(n,foff[i]*0.18)));
+      var tip=add(mid1,mul(fd2,palmL*flen[i]*0.48));
+      cctx.strokeStyle=near?SKIN.m:"#c98a5f";cctx.lineCap="round";
+      cctx.lineWidth=palmW*0.46;
+      cctx.beginPath();cctx.moveTo(fb[0],fb[1]);cctx.lineTo(mid1[0],mid1[1]);cctx.stroke();
+      cctx.lineWidth=palmW*0.38;
+      cctx.beginPath();cctx.moveTo(mid1[0],mid1[1]);cctx.lineTo(tip[0],tip[1]);cctx.stroke();
+      /* knuckle shading + nail */
+      ellipseAt(mid1,palmW*0.13,palmW*0.13,0,"rgba(150,85,50,.35)");
+      ellipseAt(add(tip,mul(fd2,-palmW*0.10)),palmW*0.11,palmW*0.14,
+                Math.atan2(fd2[1],fd2[0]),"rgba(255,225,210,.85)");
+    }
+    /* thumb toward body centre */
+    var tb=add(Wp,mul(dir,palmL*0.35));
+    tb=add(tb,[inward*palmW*0.55,0]);
+    var td=norm(add(mul(dir,0.75),[inward*0.75,-0.1]));
+    var tt=add(tb,mul(td,palmL*0.62));
+    cctx.strokeStyle=near?SKIN.m:"#c98a5f";cctx.lineCap="round";cctx.lineWidth=palmW*0.52;
+    cctx.beginPath();cctx.moveTo(tb[0],tb[1]);cctx.lineTo(tt[0],tt[1]);cctx.stroke();
+    ellipseAt(tt,palmW*0.12,palmW*0.15,Math.atan2(td[1],td[0]),"rgba(255,225,210,.85)");
+    /* palm */
+    var pc=add(Wp,mul(dir,palmL*0.42));
+    var pg=cctx.createRadialGradient(pc[0]-palmW*0.3,pc[1]-palmW*0.3,2,pc[0],pc[1],palmL*0.75);
+    pg.addColorStop(0,SKIN.l);pg.addColorStop(0.6,near?SKIN.m:"#c98a5f");pg.addColorStop(1,SKIN.d);
+    ellipseAt(pc,palmW*0.92,palmL*0.52,Math.atan2(dir[1],dir[0])+Math.PI/2,pg);
+    /* palm lines */
+    cctx.strokeStyle="rgba(150,85,50,.4)";cctx.lineWidth=Math.max(0.8,palmW*0.05);
+    cctx.beginPath();
+    var pl1=add(pc,mul(n,-palmW*0.4)),pl2=add(add(pc,mul(dir,palmL*0.2)),mul(n,palmW*0.35));
+    cctx.moveTo(pl1[0],pl1[1]);
+    cctx.quadraticCurveTo(pc[0],pc[1],pl2[0],pl2[1]);cctx.stroke();
+  }
+
+  /* ---- shoes with sole, laces, toe cap ---- */
+  function shoe(side,near){
+    var ank=side==="L"?p.ankL:p.ankR,toe=side==="L"?p.toeL:p.toeR;
+    var A=P(ank),T=P(toe);
+    var dx=T[0]-A[0];
+    var sign=Math.abs(dx)>shW*0.04?(dx>0?1:-1):(side==="L"?-1:1);
+    var L=shW*0.46,Hh=shW*0.17;
+    var heel=[A[0]-sign*L*0.30,A[1]+Hh*0.55];
+    var toeP=[A[0]+sign*L*0.72,A[1]+Hh*0.62];
+    /* sole */
+    cctx.fillStyle=near?"#f4f1ea":"#d8d2c6";
+    cctx.beginPath();
+    cctx.moveTo(heel[0],heel[1]+Hh*0.28);
+    cctx.lineTo(toeP[0]-sign*L*0.06,toeP[1]+Hh*0.28);
+    cctx.quadraticCurveTo(toeP[0]+sign*L*0.10,toeP[1]+Hh*0.28,toeP[0]+sign*L*0.08,toeP[1]+Hh*0.02);
+    cctx.lineTo(heel[0]-sign*L*0.04,heel[1]+Hh*0.02);
+    cctx.quadraticCurveTo(heel[0]-sign*L*0.10,heel[1]+Hh*0.16,heel[0],heel[1]+Hh*0.28);
+    cctx.closePath();cctx.fill();
+    cctx.strokeStyle="rgba(90,80,70,.5)";cctx.lineWidth=Math.max(1,shW*0.012);cctx.stroke();
+    /* upper */
+    var ug=cctx.createLinearGradient(A[0],A[1]-Hh,A[0],A[1]+Hh);
+    ug.addColorStop(0,near?"#3c424c":"#262b33");ug.addColorStop(1,near?"#14161a":"#0d0f12");
+    cctx.fillStyle=ug;cctx.beginPath();
+    cctx.moveTo(heel[0]-sign*L*0.03,heel[1]+Hh*0.05);
+    cctx.quadraticCurveTo(heel[0],A[1]-Hh*0.72,A[0]-sign*L*0.05,A[1]-Hh*0.78); /* heel collar */
+    cctx.quadraticCurveTo(A[0]+sign*L*0.16,A[1]-Hh*0.55,A[0]+sign*L*0.34,A[1]-Hh*0.18); /* instep */
+    cctx.quadraticCurveTo(toeP[0]+sign*L*0.06,toeP[1]-Hh*0.28,toeP[0]+sign*L*0.07,toeP[1]+Hh*0.04); /* toe */
+    cctx.lineTo(heel[0]-sign*L*0.03,heel[1]+Hh*0.05);
+    cctx.closePath();cctx.fill();
+    /* toe cap + side stripe */
+    cctx.strokeStyle="rgba(255,255,255,.35)";cctx.lineWidth=Math.max(1,shW*0.014);
+    cctx.beginPath();
+    cctx.moveTo(A[0]+sign*L*0.42,A[1]-Hh*0.10);
+    cctx.quadraticCurveTo(A[0]+sign*L*0.52,toeP[1]-Hh*0.05,A[0]+sign*L*0.44,toeP[1]+Hh*0.02);
+    cctx.stroke();
+    cctx.strokeStyle="#2ee6a8";cctx.lineWidth=Math.max(1.4,shW*0.028);cctx.lineCap="round";
+    cctx.beginPath();
+    cctx.moveTo(heel[0]+sign*L*0.10,heel[1]-Hh*0.05);
+    cctx.quadraticCurveTo(A[0]+sign*L*0.22,A[1]+Hh*0.16,A[0]+sign*L*0.40,A[1]-Hh*0.02);
+    cctx.stroke();
+    /* laces */
+    cctx.strokeStyle="rgba(240,240,240,.9)";cctx.lineWidth=Math.max(1,shW*0.016);
+    for(var i=0;i<3;i++){
+      var lx=A[0]+sign*L*(0.10+i*0.11),ly=A[1]-Hh*(0.52-i*0.15);
+      cctx.beginPath();cctx.moveTo(lx-sign*L*0.045,ly-Hh*0.10);
+      cctx.lineTo(lx+sign*L*0.045,ly+Hh*0.10);cctx.stroke();
+    }
+    /* ankle skin + sock line */
+    ellipseAt([A[0],A[1]-Hh*0.60],shW*0.038,shW*0.052,0,SKIN.m);
+  }
+
+  function arm(side,near){
+    var sh=side==="L"?p.shL:p.shR,el=side==="L"?p.elL:p.elR,wr=side==="L"?p.wrL:p.wrR;
+    var pal=near?CLOTH:CLOTH_FAR;
+    var zm=1+((side==="L"?z.elL:z.elR)||0)*0.10;
+    capsule(sh,el,shW*0.255*zm,shW*0.20*zm,pal,2,0.26);          /* upper sleeve */
+    capsule(el,wr,shW*0.195*zm,shW*0.145*zm,pal,2,0.26);          /* forearm sleeve */
+    /* elbow crease + wrist cuff ribbing */
+    var cuffA=lerp(el,wr,0.86);
+    capsule(cuffA,wr,shW*0.155*zm,shW*0.15*zm,near?CLOTH_FAR:CLOTH,0);
+    hand(side,near);
+    softBall(P(sh),shW*0.118,pal);                                  /* shoulder cap */
+  }
+  function leg(side,near){
+    var hip=side==="L"?p.hipL:p.hipR,knee=side==="L"?p.kneeL:p.kneeR,ank=side==="L"?p.ankL:p.ankR;
+    var pal=near?CLOTH:CLOTH_FAR;
+    var zm=1+((side==="L"?z.kneeL:z.kneeR)||0)*0.08;
+    capsule(hip,knee,shW*0.36*zm,shW*0.255*zm,pal,2,0.20);         /* jogger thigh */
+    capsule(knee,ank,shW*0.27*zm,shW*0.185*zm,pal,2,0.20);         /* jogger calf */
+    /* pocket seam near hip */
+    var hipP=P(hip),kneeP=P(knee),dir=norm(sub(kneeP,hipP)),n=perp(dir);
+    var out=side==="L"?-1:1;
+    cctx.strokeStyle="rgba(255,255,255,.22)";cctx.lineWidth=Math.max(1,shW*0.014);
+    cctx.beginPath();
+    var pk1=add(add(hipP,mul(dir,shW*0.06)),mul(n,out*shW*0.15));
+    var pk2=add(add(hipP,mul(dir,shW*0.34)),mul(n,out*shW*0.10));
+    cctx.moveTo(pk1[0],pk1[1]);
+    cctx.quadraticCurveTo(add(pk1,mul(dir,shW*0.18))[0],add(pk1,mul(dir,shW*0.18))[1],pk2[0],pk2[1]);
+    cctx.stroke();
+    /* elastic ankle cuff + ribs */
+    var cuffA=lerp(knee,ank,0.88);
+    capsule(cuffA,ank,shW*0.20*zm,shW*0.19*zm,near?CLOTH_FAR:CLOTH,0);
+    var cA=P(cuffA),aA=P(ank),cd=norm(sub(aA,cA)),cn=perp(cd);
+    cctx.strokeStyle="rgba(255,255,255,.16)";cctx.lineWidth=Math.max(0.8,shW*0.010);
+    for(var i=1;i<=3;i++){
+      var C=lerp(cA,aA,i/4);
+      cctx.beginPath();
+      cctx.moveTo(add(C,mul(cn,-shW*0.085))[0],add(C,mul(cn,-shW*0.085))[1]);
+      cctx.lineTo(add(C,mul(cn,shW*0.085))[0],add(C,mul(cn,shW*0.085))[1]);cctx.stroke();
+    }
+    shoe(side,near);
+  }
+
+  var leftNear=(z.shL||0)>=(z.shR||0);
+  leg(leftNear?"R":"L",false);
+  arm(leftNear?"R":"L",false);
+
+  /* ---- torso: crop top, midriff, jogger waist ---- */
+  var neck=[(p.shL[0]+p.shR[0])/2,(p.shL[1]+p.shR[1])/2];
+  var hipMid=[(p.hipL[0]+p.hipR[0])/2,(p.hipL[1]+p.hipR[1])/2];
+  var neckP=P(neck),hipP2=P(hipMid);
+  var spineDir=norm(sub(hipP2,neckP)),spineN=perp(spineDir);
+  var halfSh=shW/2;
+  function torsoHalf(tt){
+    var prof=[[0,0.98],[0.16,0.94*breathe],[0.38,0.80],[0.55,0.74],[0.72,0.84],[0.90,0.94],[1.08,0.90]];
+    for(var i=1;i<prof.length;i++){
+      if(tt<=prof[i][0]){
+        var k=(tt-prof[i-1][0])/(prof[i][0]-prof[i-1][0]);
+        return halfSh*(prof[i-1][1]+(prof[i][1]-prof[i-1][1])*k);
+      }
+    }
+    return halfSh*0.90;
+  }
+  function torsoShape(t0,t1,fill,widthMul){
+    var steps=10,left=[],right=[];
+    for(var i=0;i<=steps;i++){
+      var tt=t0+(t1-t0)*i/steps;
+      var C=lerp(neckP,hipP2,tt),hw=torsoHalf(tt)*(widthMul||1);
+      left.push(add(C,mul(spineN,-hw)));
+      right.push(add(C,mul(spineN,hw)));
+    }
+    cctx.fillStyle=fill;cctx.beginPath();
+    cctx.moveTo(left[0][0],left[0][1]);
+    for(var j=1;j<left.length;j++){
+      var mx=(left[j-1][0]+left[j][0])/2,my=(left[j-1][1]+left[j][1])/2;
+      cctx.quadraticCurveTo(left[j-1][0],left[j-1][1],mx,my);
+    }
+    cctx.lineTo(left[left.length-1][0],left[left.length-1][1]);
+    cctx.quadraticCurveTo(lerp(neckP,hipP2,t1)[0],lerp(neckP,hipP2,t1)[1]+shW*0.05,
+                          right[right.length-1][0],right[right.length-1][1]);
+    for(var k2=right.length-2;k2>=0;k2--){
+      var mx2=(right[k2+1][0]+right[k2][0])/2,my2=(right[k2+1][1]+right[k2][1])/2;
+      cctx.quadraticCurveTo(right[k2+1][0],right[k2+1][1],mx2,my2);
+    }
+    cctx.lineTo(right[0][0],right[0][1]);
+    cctx.quadraticCurveTo(lerp(neckP,hipP2,t0)[0],lerp(neckP,hipP2,t0)[1]-shW*0.03,
+                          left[0][0],left[0][1]);
+    cctx.closePath();cctx.fill();
+  }
+  function torsoGrad(pal){
+    var a=add(neckP,mul(spineN,-halfSh)),b=add(neckP,mul(spineN,halfSh));
+    var g=cctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+    g.addColorStop(0,pal.l);g.addColorStop(0.35,pal.m);g.addColorStop(0.78,pal.m);g.addColorStop(1,pal.d);
+    return g;
+  }
+  torsoShape(0,1.02,torsoGrad(SKIN));                       /* skin base */
+  torsoShape(0.66,1.10,torsoGrad(CLOTH));                   /* jogger hips */
+  torsoShape(0,0.54,torsoGrad(CLOTH));                      /* crop top */
+  /* bust shading + top fabric folds */
+  [-1,1].forEach(function(sd){
+    var bc=add(lerp(neckP,hipP2,0.30),mul(spineN,sd*halfSh*0.40));
+    var bg2=cctx.createRadialGradient(bc[0]-shW*0.05,bc[1]-shW*0.07,2,bc[0],bc[1],halfSh*0.52);
+    bg2.addColorStop(0,"rgba(255,255,255,.16)");bg2.addColorStop(0.7,"rgba(0,0,0,0)");
+    bg2.addColorStop(1,"rgba(0,0,0,.30)");
+    ellipseAt(bc,halfSh*0.46,halfSh*0.40,0,bg2);
+  });
+  [0.40,0.48].forEach(function(tt){
+    var C=lerp(neckP,hipP2,tt),hw=torsoHalf(tt);
+    cctx.strokeStyle="rgba(0,0,0,.32)";cctx.lineWidth=Math.max(1,shW*0.014);
+    cctx.beginPath();
+    cctx.moveTo(add(C,mul(spineN,-hw*0.85))[0],add(C,mul(spineN,-hw*0.85))[1]);
+    cctx.quadraticCurveTo(add(C,mul(spineDir,shW*0.05))[0],add(C,mul(spineDir,shW*0.05))[1],
+                          add(C,mul(spineN,hw*0.85))[0],add(C,mul(spineN,hw*0.85))[1]);
+    cctx.stroke();
+  });
+  /* crop-top hem band */
+  torsoShape(0.50,0.555,torsoGrad(CLOTH_FAR),1.005);
+  /* scoop neckline: skin + collar + collarbones */
+  var chestTop=lerp(neckP,hipP2,0.045);
+  ellipseAt(chestTop,halfSh*0.44,shW*0.115,Math.atan2(spineN[1],spineN[0]),torsoGrad(SKIN));
+  cctx.strokeStyle="rgba(0,0,0,.55)";cctx.lineWidth=Math.max(1.6,shW*0.022);
+  cctx.beginPath();
+  cctx.ellipse(chestTop[0],chestTop[1],halfSh*0.44,shW*0.115,
+               Math.atan2(spineN[1],spineN[0]),0.15*Math.PI,0.85*Math.PI);
+  cctx.stroke();
+  cctx.strokeStyle="rgba(150,85,50,.45)";cctx.lineWidth=Math.max(1,shW*0.012);cctx.lineCap="round";
+  [-1,1].forEach(function(sd){
+    var c1=add(lerp(neckP,hipP2,0.015),mul(spineN,sd*halfSh*0.10));
+    var c2=add(lerp(neckP,hipP2,0.075),mul(spineN,sd*halfSh*0.52));
+    cctx.beginPath();cctx.moveTo(c1[0],c1[1]);
+    cctx.quadraticCurveTo(lerp(c1,c2,0.5)[0],lerp(c1,c2,0.5)[1]-shW*0.02,c2[0],c2[1]);cctx.stroke();
+  });
+  /* midriff shading, navel */
+  [-1,1].forEach(function(sd){
+    var sc=add(lerp(neckP,hipP2,0.60),mul(spineN,sd*halfSh*0.62));
+    ellipseAt(sc,halfSh*0.20,shW*0.10,0,"rgba(150,85,50,.20)");
+  });
+  var navel=lerp(neckP,hipP2,0.625);
+  ellipseAt(navel,shW*0.016,shW*0.026,0,"rgba(130,70,40,.65)");
+  /* jogger waistband, ribbing, drawstring */
+  torsoShape(0.66,0.745,torsoGrad(CLOTH_FAR),1.01);
+  cctx.strokeStyle="rgba(255,255,255,.14)";cctx.lineWidth=Math.max(0.8,shW*0.009);
+  for(var ri=-6;ri<=6;ri++){
+    var rc=lerp(neckP,hipP2,0.70);
+    var r1=add(add(rc,mul(spineN,ri*halfSh*0.13)),mul(spineDir,-shW*0.035));
+    var r2=add(add(rc,mul(spineN,ri*halfSh*0.13)),mul(spineDir,shW*0.035));
+    cctx.beginPath();cctx.moveTo(r1[0],r1[1]);cctx.lineTo(r2[0],r2[1]);cctx.stroke();
+  }
+  var knot=lerp(neckP,hipP2,0.715);
+  cctx.strokeStyle="#e8e4da";cctx.lineWidth=Math.max(1.4,shW*0.020);cctx.lineCap="round";
+  [-1,1].forEach(function(sd){
+    var end=add(add(knot,mul(spineN,sd*shW*0.075)),mul(spineDir,shW*0.13));
+    cctx.beginPath();cctx.moveTo(knot[0],knot[1]);
+    cctx.quadraticCurveTo(add(knot,mul(spineN,sd*shW*0.10))[0],
+                          add(knot,mul(spineDir,shW*0.06))[1],end[0],end[1]);cctx.stroke();
+    ellipseAt(end,shW*0.018,shW*0.018,0,"#e8e4da");
+  });
+  ellipseAt(knot,shW*0.028,shW*0.022,0,"#e8e4da");
+  /* pants front crease */
+  cctx.strokeStyle="rgba(0,0,0,.35)";cctx.lineWidth=Math.max(1,shW*0.013);
+  cctx.beginPath();
+  var cr1=lerp(neckP,hipP2,0.78),cr2=lerp(neckP,hipP2,1.06);
+  cctx.moveTo(cr1[0],cr1[1]);cctx.lineTo(cr2[0],cr2[1]);cctx.stroke();
+
+  leg(leftNear?"L":"R",true);
+  arm(leftNear?"L":"R",true);
+
+  /* ---- neck + detailed head ---- */
+  var headRaw=P(p.head);
+  var hr=clamp(shW*0.365,16,140);                 /* head half-height */
+  var faceW=hr*0.76;
+  var headC=lerp(headRaw,neckP,0.30);
+  headC=[headC[0],Math.min(headC[1],neckP[1]-hr*0.72)];
+  /* neck with shadow under jaw */
+  capsule([neck[0],neck[1]+0.005],
+          [bcx+(headC[0]-W/2)/xScale,bcy+(headC[1]+hr*0.55-H/2)/yScale],
+          shW*0.19,shW*0.16,SKIN,0);
+  ellipseAt([headC[0],headC[1]+hr*0.88],faceW*0.52,hr*0.20,0,"rgba(140,75,45,.35)");
+  var tilt=clamp((p.head[0]-neck[0])*2.6,-0.42,0.42);
+  var blink=(t%3400)<130?0.12:1;
+  var sway=Math.sin(t*0.0017)*hr*0.07+tilt*hr*0.5;
+  cctx.save();cctx.translate(headC[0],headC[1]);cctx.rotate(tilt*0.6);
+
+  /* ponytail: filled tapered shape + strands */
+  var ptBase=[faceW*0.58,-hr*0.78],ptTip=[faceW*1.30+sway,hr*1.72];
+  var ptg=cctx.createLinearGradient(ptBase[0],ptBase[1],ptTip[0],ptTip[1]);
+  ptg.addColorStop(0,HAIR.m);ptg.addColorStop(1,HAIR.d);
+  cctx.fillStyle=ptg;cctx.beginPath();
+  cctx.moveTo(ptBase[0]-faceW*0.30,ptBase[1]-hr*0.10);
+  cctx.quadraticCurveTo(faceW*1.62+sway*0.6,-hr*0.02,ptTip[0],ptTip[1]);
+  cctx.quadraticCurveTo(faceW*0.78+sway*0.4,hr*0.75,ptBase[0]+faceW*0.05,ptBase[1]+hr*0.34);
+  cctx.quadraticCurveTo(ptBase[0]-faceW*0.34,ptBase[1]+hr*0.10,ptBase[0]-faceW*0.30,ptBase[1]-hr*0.10);
+  cctx.closePath();cctx.fill();
+  for(var psi=0;psi<8;psi++){
+    var pk=psi/7;
+    cctx.strokeStyle=psi%3===0?"rgba(150,100,60,.55)":"rgba(0,0,0,.35)";
+    cctx.lineWidth=Math.max(0.8,hr*0.022);
+    cctx.beginPath();
+    cctx.moveTo(ptBase[0]-faceW*0.22+pk*faceW*0.34,ptBase[1]-hr*0.04+pk*hr*0.16);
+    cctx.quadraticCurveTo(faceW*(0.95+pk*0.35)+sway*0.6,hr*0.45,
+                          ptTip[0]-faceW*0.10+pk*faceW*0.16,ptTip[1]-hr*0.08*pk);
+    cctx.stroke();
+  }
+  /* back hair volume behind face */
+  var bhg=cctx.createRadialGradient(-faceW*0.3,-hr*0.5,hr*0.2,0,-hr*0.1,hr*1.25);
+  bhg.addColorStop(0,HAIR.l);bhg.addColorStop(0.5,HAIR.m);bhg.addColorStop(1,HAIR.d);
+  cctx.fillStyle=bhg;cctx.beginPath();
+  cctx.ellipse(0,-hr*0.08,faceW*1.10,hr*1.04,0,0,7);cctx.fill();
+
+  /* ears + earring */
+  [-1,1].forEach(function(sd){
+    var eg=cctx.createRadialGradient(sd*faceW*0.92,-hr*0.02,1,sd*faceW*0.98,hr*0.08,hr*0.24);
+    eg.addColorStop(0,SKIN.l);eg.addColorStop(1,SKIN.d);
+    ellipseAt([sd*faceW*0.98,hr*0.08],faceW*0.16,hr*0.21,sd*0.15,eg);
+    ellipseAt([sd*faceW*0.99,hr*0.08],faceW*0.07,hr*0.11,sd*0.15,"rgba(150,85,50,.45)");
+  });
+  ellipseAt([faceW*1.0,hr*0.30],hr*0.035,hr*0.035,0,"#ffc24d");
+
+  /* face shape: forehead, cheeks, jaw, chin */
+  function facePath(){
+    cctx.beginPath();
+    cctx.moveTo(0,-hr);
+    cctx.quadraticCurveTo(faceW*0.92,-hr*0.96,faceW*0.98,-hr*0.30);
+    cctx.quadraticCurveTo(faceW*1.0,hr*0.28,faceW*0.66,hr*0.72);
+    cctx.quadraticCurveTo(faceW*0.38,hr*0.99,0,hr);
+    cctx.quadraticCurveTo(-faceW*0.38,hr*0.99,-faceW*0.66,hr*0.72);
+    cctx.quadraticCurveTo(-faceW*1.0,hr*0.28,-faceW*0.98,-hr*0.30);
+    cctx.quadraticCurveTo(-faceW*0.92,-hr*0.96,0,-hr);
+    cctx.closePath();
+  }
+  var fg=cctx.createRadialGradient(-faceW*0.45,-hr*0.55,hr*0.15,faceW*0.15,hr*0.1,hr*1.45);
+  fg.addColorStop(0,"#ffe7c9");fg.addColorStop(0.55,SKIN.l);fg.addColorStop(0.85,SKIN.m);fg.addColorStop(1,SKIN.d);
+  facePath();cctx.fillStyle=fg;cctx.fill();
+  cctx.save();facePath();cctx.clip();
+  ellipseAt([faceW*0.88,hr*0.25],faceW*0.42,hr*0.75,0.2,"rgba(160,90,55,.20)"); /* side shade */
+  ellipseAt([-faceW*0.30,-hr*0.62],faceW*0.55,hr*0.34,-0.3,"rgba(255,255,255,.28)"); /* forehead light */
+  ellipseAt([0,hr*0.94],faceW*0.42,hr*0.16,0,"rgba(150,85,50,.22)"); /* chin shade */
+  cctx.restore();
+
+  /* hair cap with centre part, strands, side locks */
+  var hg=cctx.createLinearGradient(-faceW,-hr,faceW,hr*0.2);
+  hg.addColorStop(0,HAIR.l);hg.addColorStop(0.45,HAIR.m);hg.addColorStop(1,HAIR.d);
+  cctx.fillStyle=hg;cctx.beginPath();
+  cctx.moveTo(-faceW*1.02,hr*0.30);
+  cctx.quadraticCurveTo(-faceW*1.12,-hr*0.85,-faceW*0.35,-hr*1.06);
+  cctx.quadraticCurveTo(0,-hr*1.14,faceW*0.42,-hr*1.05);
+  cctx.quadraticCurveTo(faceW*1.12,-hr*0.82,faceW*1.02,hr*0.30);
+  cctx.quadraticCurveTo(faceW*0.88,-hr*0.28,faceW*0.55,-hr*0.52);   /* hairline right */
+  cctx.quadraticCurveTo(faceW*0.18,-hr*0.72,-faceW*0.06,-hr*0.70);  /* part */
+  cctx.quadraticCurveTo(-faceW*0.45,-hr*0.70,-faceW*0.72,-hr*0.42);
+  cctx.quadraticCurveTo(-faceW*0.94,-hr*0.10,-faceW*1.02,hr*0.30);
+  cctx.closePath();cctx.fill();
+  for(var hsi=0;hsi<11;hsi++){
+    var hk=hsi/10,hsd=hk<0.5?-1:1;
+    cctx.strokeStyle=hsi%3===0?"rgba(170,115,70,.6)":"rgba(0,0,0,.38)";
+    cctx.lineWidth=Math.max(0.7,hr*0.018);
+    cctx.beginPath();
+    cctx.moveTo(-faceW*0.06,-hr*0.72);
+    cctx.quadraticCurveTo(hsd*faceW*(0.35+Math.abs(hk-0.5)*0.9),-hr*(0.95-Math.abs(hk-0.5)*0.35),
+                          hsd*faceW*(0.72+Math.abs(hk-0.5)*0.55),-hr*(0.30-Math.abs(hk-0.5)*0.55));
+    cctx.stroke();
+  }
+  /* baby hairs */
+  cctx.strokeStyle="rgba(40,24,14,.65)";cctx.lineWidth=Math.max(0.7,hr*0.014);
+  [-0.5,-0.25,0.22,0.48].forEach(function(bx){
+    cctx.beginPath();cctx.moveTo(faceW*bx,-hr*0.66);
+    cctx.quadraticCurveTo(faceW*(bx+0.06),-hr*0.56,faceW*(bx+0.13),-hr*0.60);cctx.stroke();
+  });
+  /* mint hair tie */
+  ellipseAt(ptBase,faceW*0.15,hr*0.10,0.6,"#2ee6a8");
+  ellipseAt(ptBase,faceW*0.20,hr*0.13,0.6,"rgba(0,0,0,0)");
+  cctx.strokeStyle="rgba(4,80,58,.6)";cctx.lineWidth=Math.max(1,hr*0.02);
+  cctx.beginPath();cctx.ellipse(ptBase[0],ptBase[1],faceW*0.15,hr*0.10,0.6,0,7);cctx.stroke();
+
+  /* brows */
+  [-1,1].forEach(function(sd){
+    var bx=sd*faceW*0.40,by=-hr*0.24;
+    cctx.strokeStyle="#2e1a10";cctx.lineCap="round";
+    for(var bi=0;bi<4;bi++){
+      cctx.lineWidth=Math.max(0.9,hr*(0.036-bi*0.007));
+      cctx.beginPath();
+      cctx.moveTo(bx-sd*faceW*0.20,by+hr*0.035-bi*hr*0.012);
+      cctx.quadraticCurveTo(bx,by-hr*0.075-bi*hr*0.010,bx+sd*faceW*0.21,by+hr*0.015-bi*hr*0.010);
+      cctx.stroke();
+    }
+  });
+  /* eyes: white, iris, pupil, lashes, crease */
+  [-1,1].forEach(function(sd){
+    var exx=sd*faceW*0.39,ey=hr*0.015,ew=faceW*0.235,eh=hr*0.10*blink;
+    ellipseAt([exx,ey-hr*0.055],ew*1.05,hr*0.075,0,"rgba(190,120,90,.18)"); /* socket */
+    if(blink<0.5){
+      cctx.strokeStyle="#241611";cctx.lineWidth=Math.max(1.4,hr*0.035);cctx.lineCap="round";
+      cctx.beginPath();cctx.moveTo(exx-ew,ey);
+      cctx.quadraticCurveTo(exx,ey+hr*0.07,exx+ew,ey);cctx.stroke();
+    }else{
+      cctx.save();cctx.beginPath();
+      cctx.moveTo(exx-ew,ey);
+      cctx.quadraticCurveTo(exx,ey-eh*1.55,exx+ew,ey);
+      cctx.quadraticCurveTo(exx,ey+eh*1.15,exx-ew,ey);
+      cctx.closePath();cctx.clip();
+      cctx.fillStyle="#fffaf2";cctx.fillRect(exx-ew,ey-eh*1.7,ew*2,eh*3.2);
+      var ig=cctx.createRadialGradient(exx-ew*0.12,ey-eh*0.3,1,exx,ey,ew*0.52);
+      ig.addColorStop(0,"#8a5a33");ig.addColorStop(0.65,"#4a2a16");ig.addColorStop(1,"#1d0f07");
+      ellipseAt([exx,ey],ew*0.50,eh*1.25,0,ig);
+      ellipseAt([exx,ey],ew*0.23,eh*0.62,0,"#0d0704");
+      ellipseAt([exx-ew*0.16,ey-eh*0.42],ew*0.11,eh*0.30,0,"#ffffff");
+      ellipseAt([exx+ew*0.18,ey+eh*0.35],ew*0.06,eh*0.16,0,"rgba(255,255,255,.8)");
+      cctx.restore();
+      /* upper lash line + wing + lower lid + crease */
+      cctx.strokeStyle="#1d110a";cctx.lineCap="round";
+      cctx.lineWidth=Math.max(1.3,hr*0.032);
+      cctx.beginPath();cctx.moveTo(exx-ew,ey+hr*0.008);
+      cctx.quadraticCurveTo(exx,ey-eh*1.62,exx+ew,ey);
+      cctx.lineTo(exx+sd*ew*1.18,ey-hr*0.045);cctx.stroke();
+      for(var li=0;li<5;li++){
+        var lx2=exx-ew*0.8+li*ew*0.4;
+        cctx.lineWidth=Math.max(0.8,hr*0.018);
+        cctx.beginPath();cctx.moveTo(lx2,ey-eh*(1.25-Math.abs(li-2)*0.22));
+        cctx.lineTo(lx2+(li-2)*ew*0.10,ey-eh*(1.75-Math.abs(li-2)*0.22));cctx.stroke();
+      }
+      cctx.strokeStyle="rgba(120,70,45,.55)";cctx.lineWidth=Math.max(0.8,hr*0.018);
+      cctx.beginPath();cctx.moveTo(exx-ew*0.85,ey+hr*0.02);
+      cctx.quadraticCurveTo(exx,ey+eh*1.35,exx+ew*0.85,ey+hr*0.02);cctx.stroke();
+      cctx.strokeStyle="rgba(150,90,60,.5)";
+      cctx.beginPath();cctx.moveTo(exx-ew*0.9,ey-eh*1.15);
+      cctx.quadraticCurveTo(exx,ey-eh*2.15,exx+ew*0.9,ey-eh*1.15);cctx.stroke();
+    }
+  });
+  /* nose: bridge, tip, nostrils */
+  cctx.strokeStyle="rgba(255,240,220,.75)";cctx.lineWidth=Math.max(1,hr*0.035);cctx.lineCap="round";
+  cctx.beginPath();cctx.moveTo(-faceW*0.045,hr*0.10);
+  cctx.lineTo(-faceW*0.02,hr*0.34);cctx.stroke();
+  cctx.strokeStyle="rgba(155,90,55,.55)";cctx.lineWidth=Math.max(0.9,hr*0.024);
+  cctx.beginPath();cctx.moveTo(faceW*0.10,hr*0.14);
+  cctx.quadraticCurveTo(faceW*0.16,hr*0.34,faceW*0.10,hr*0.42);cctx.stroke();
+  ellipseAt([0,hr*0.40],faceW*0.13,hr*0.055,0,"rgba(255,235,215,.5)");
+  [-1,1].forEach(function(sd){
+    ellipseAt([sd*faceW*0.105,hr*0.455],faceW*0.045,hr*0.028,sd*0.4,"rgba(110,58,38,.75)");
+    cctx.strokeStyle="rgba(155,90,55,.5)";cctx.lineWidth=Math.max(0.8,hr*0.02);
+    cctx.beginPath();cctx.arc(sd*faceW*0.13,hr*0.42,faceW*0.085,0.2,2.4);cctx.stroke();
+  });
+  ellipseAt([0,hr*0.50],faceW*0.20,hr*0.035,0,"rgba(150,85,50,.18)");
+  /* lips: gentle smile with teeth */
+  var ly=hr*0.635,lw=faceW*0.35;
+  cctx.fillStyle="#fff7ec";cctx.beginPath();
+  cctx.moveTo(-lw*0.72,ly);
+  cctx.quadraticCurveTo(0,ly+hr*0.105,lw*0.72,ly);
+  cctx.quadraticCurveTo(0,ly+hr*0.028,-lw*0.72,ly);
+  cctx.closePath();cctx.fill();
+  var lipG=cctx.createLinearGradient(0,ly-hr*0.07,0,ly+hr*0.16);
+  lipG.addColorStop(0,"#c65f52");lipG.addColorStop(0.55,"#e0836f");lipG.addColorStop(1,"#b84f45");
+  cctx.fillStyle=lipG;cctx.beginPath(); /* upper lip */
+  cctx.moveTo(-lw,ly-hr*0.01);
+  cctx.quadraticCurveTo(-lw*0.42,ly-hr*0.085,-faceW*0.07,ly-hr*0.045);
+  cctx.quadraticCurveTo(0,ly-hr*0.075,faceW*0.07,ly-hr*0.045);
+  cctx.quadraticCurveTo(lw*0.42,ly-hr*0.085,lw,ly-hr*0.01);
+  cctx.quadraticCurveTo(0,ly+hr*0.045,-lw,ly-hr*0.01);
+  cctx.closePath();cctx.fill();
+  cctx.beginPath(); /* lower lip */
+  cctx.moveTo(-lw*0.82,ly+hr*0.035);
+  cctx.quadraticCurveTo(0,ly+hr*0.20,lw*0.82,ly+hr*0.035);
+  cctx.quadraticCurveTo(0,ly+hr*0.10,-lw*0.82,ly+hr*0.035);
+  cctx.closePath();cctx.fill();
+  ellipseAt([0,ly+hr*0.115],lw*0.34,hr*0.032,0,"rgba(255,220,205,.65)");
+  cctx.strokeStyle="rgba(120,45,38,.8)";cctx.lineWidth=Math.max(1,hr*0.026);cctx.lineCap="round";
+  cctx.beginPath();cctx.moveTo(-lw,ly-hr*0.01);
+  cctx.quadraticCurveTo(0,ly+hr*0.055,lw,ly-hr*0.01);cctx.stroke();
+  [-1,1].forEach(function(sd){ /* smile creases + blush */
+    cctx.strokeStyle="rgba(155,90,55,.4)";cctx.lineWidth=Math.max(0.8,hr*0.018);
+    cctx.beginPath();cctx.moveTo(sd*lw*1.12,ly-hr*0.06);
+    cctx.quadraticCurveTo(sd*lw*1.30,ly+hr*0.03,sd*lw*1.14,ly+hr*0.11);cctx.stroke();
+    var bl=cctx.createRadialGradient(sd*faceW*0.62,hr*0.40,1,sd*faceW*0.62,hr*0.40,faceW*0.34);
+    bl.addColorStop(0,"rgba(244,130,115,.42)");bl.addColorStop(1,"rgba(244,130,115,0)");
+    ellipseAt([sd*faceW*0.62,hr*0.40],faceW*0.34,hr*0.17,sd*0.25,bl);
+  });
+  cctx.restore();
+
+  /* selected joint ring only — no cartoon dots on the person */
+  var map={shoulder:S.side==="R"?p.shR:p.shL,elbow:S.side==="R"?p.elR:p.elL,wrist:S.side==="R"?p.wrR:p.wrL,
+           hip:S.side==="R"?p.hipR:p.hipL,knee:S.side==="R"?p.kneeR:p.kneeL,ankle:S.side==="R"?p.ankR:p.ankL,
+           neck:neck,back:hipMid};
+  var sel=P(map[S.joint]);
+  cctx.strokeStyle="rgba(255,194,77,.95)";cctx.lineWidth=Math.max(2.5,shW*0.026);
+  cctx.beginPath();cctx.arc(sel[0],sel[1],shW*(0.115+Math.sin(t*0.006)*0.012),0,7);cctx.stroke();
+  cctx.strokeStyle="rgba(255,255,255,.75)";cctx.lineWidth=Math.max(1,shW*0.010);
+  cctx.beginPath();cctx.arc(sel[0],sel[1],shW*(0.135+Math.sin(t*0.006)*0.012),0,7);cctx.stroke();
+}
+function tick(t){
+  drawCharacter(t||0);
+  if(S.demo&&S.inApp){
+    countFps();S.confidence=null;
+    S.landmarks=demoLandmarks(t||0);
+    S.postureIssues=0;
+    drawSkeleton(S.landmarks);
+    updateAngle(demoAngle(t||0),true);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Drawer / TV / screen ---------- */
+function openDrawer(){$("drawer").hidden=false;$("scrim").hidden=false;updateClinical(true)}
+function closeDrawer(){$("drawer").hidden=true;$("scrim").hidden=true}
+$("settingsBtn").onclick=openDrawer;
+$("drawerClose").onclick=closeDrawer;
+$("scrim").onclick=closeDrawer;
+$("charSideBtn").onclick=function(){
+  document.body.classList.toggle("char-left");
+  lastOverlaySize="";sizeOverlayIfNeeded();
+  setFeedback("<b>Character side maathiyachu pa.</b>","",2000);
+};
+$("fsBtn").onclick=function(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+};
+$("tvBtn").onclick=function(){
+  var on=document.body.classList.toggle("tv");
+  this.setAttribute("aria-pressed",on?"true":"false");
+  lastOverlaySize="";sizeOverlayIfNeeded();
+  if(on){
+    setFeedback("<b>TV mode on pa.</b> Cast / HDMI-la TV connect pannunga — ROM + reps perusa theriyum.","green",4000);
+    speak("டிவி மோட் ஆன் ஆயிடுச்சு பா.",true);
+    if(document.documentElement.requestFullscreen&&!document.fullscreenElement)
+      document.documentElement.requestFullscreen().catch(function(){});
+  }
+};
+
+/* ---------- Prescription ---------- */
+var rxSel=$("rxExercise");
+EXERCISES.forEach(function(e){
+  var o=document.createElement("option");o.value=e.id;o.textContent=e.name+" — "+e.desc;rxSel.appendChild(o);
+});
+rxSel.onchange=function(){
+  var e=EXERCISES.filter(function(x){return x.id===rxSel.value})[0];
+  if(e)selectExercise(e,false);
+};
+$("rxSide").onchange=function(){S.side=this.value;syncSideUI()};
+function clampNum(id,min,max,def){
+  var v=parseInt($(id).value,10);if(isNaN(v))v=def;
+  v=clamp(v,min,max);$(id).value=v;return v;
+}
+$("rxApply").onclick=function(){
+  S.side=$("rxSide").value;
+  S.rx.angle=clampNum("rxAngle",5,180,ex().target);
+  S.rx.reps=clampNum("rxReps",1,50,10);
+  S.rx.sets=clampNum("rxSets",1,10,3);
+  S.rx.hold=clampNum("rxHold",0,30,3);
+  S.set=1;S.reps=0;S.totalReps=0;S.goodReps=0;S.attempts=0;S.phase="wait";S.peak=0;S.milestones={};S.noReps=0;S.samples=[];S.firstPeak=null;S.bestPeak=null;S.partialArmed=false;S.segKey="";
+  syncSideUI();syncHud();closeDrawer();
+  setFeedback("<b>Prescription ready:</b> "+ex().name+" · "+jointLabel()+" · Target "+S.rx.angle+"° · "+
+    S.rx.reps+" reps × "+S.rx.sets+" sets · "+S.rx.hold+"s hold.","green",4500);
+  speak("பிரிஸ்கிரிப்ஷன் ரெடி பா. "+S.rx.reps+" ரெப், "+S.rx.sets+" செட்.",true);
+};
+
+/* ---------- Report ---------- */
+function painTxt(v){return v==null?"Sollala (not recorded)":v+" / 10"}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function makeReport(){
+  var now=new Date();
+  var dateStr=now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})+", "+
+              now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  var rom=(S.min!=null&&S.max!=null)?(S.min+"° – "+S.max+"° (range "+(S.max-S.min)+"°)"):"Record aagala";
+  var painChange="—";
+  if(S.painBefore!=null&&S.painAfter!=null){
+    var d=S.painAfter-S.painBefore;
+    painChange=d===0?"Change illa":(d<0?Math.abs(d)+" point koranjirukku ✓":d+" point adhigam — next time slow-a pannunga");
+  }
+  var rows=[
+    ["Date & time",dateStr],
+    ["Patient peru",S.name||"—"],
+    ["Exercise",ex().name],
+    ["Joint / Side",jointLabel()+" ("+JOINTS[S.joint].ta+")"],
+    ["ROM (min – max)",rom],
+    ["Prescription","Target "+S.rx.angle+"° · "+S.rx.reps+" reps × "+S.rx.sets+" sets · "+S.rx.hold+"s hold"],
+    ["Reps mudinjadhu",S.totalReps+" total (Set "+S.set+"/"+S.rx.sets+", indha set "+S.reps+"/"+S.rx.reps+")"],
+    ["Valid / No rep",S.totalReps+" valid · "+S.noReps+" no rep"],
+    ["Motion quality",(motionQuality()==null?"–":motionQuality()+" / 100")],
+    ["Correctness",S.attempts?Math.round(S.goodReps/S.attempts*100)+"% correct ("+S.goodReps+"/"+S.attempts+" reps)":"Innum rep mudiyala"],
+    ["Tracking","33 landmarks · confidence "+(S.demo?"demo":(S.confidence==null?"–":Math.round(S.confidence*100)+"%"))+" · "+(S.fps?S.fps+" FPS":"–")],
+    ["Session time",fmtTime(S.seconds)],
+    ["Pain — munnadi",painTxt(S.painBefore)],
+    ["Pain — pinnadi",painTxt(S.painAfter)],
+    ["Pain change",painChange],
+    ["Data source",S.usedDemo&&!S.camOn?"Demo mode (sample movement)":"Camera body tracking"]
+  ];
+  S.reportHTML="<h3>Dr.Kichi Physio — Session Report</h3><div class='rsub'>Camera-based ROM estimate · "+dateStr+"</div><table>"+
+    rows.map(function(r){return "<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>"}).join("")+
+    "</table><p class='note'>Note: Camera ROM estimate dhaan, goniometer-ku equal kedayadhu, medical diagnosis illa. Physiotherapist / doctor advice follow pannunga.</p>";
+  var rep=$("report");rep.innerHTML=S.reportHTML;rep.classList.add("show");
+  S.reportText="Dr.Kichi Physio — Session Report\n"+
+    rows.map(function(r){return r[0]+": "+r[1]}).join("\n")+
+    "\n\nNote: Camera-based ROM estimate, goniometer-ku equal kedayadhu, medical diagnosis illa.";
+  $("downloadBtn").disabled=false;$("copyBtn").disabled=false;
+}
+$("reportBtn").onclick=makeReport;
+$("finishBtn").onclick=function(){
+  pauseSession();makeReport();openDrawer();
+  $("reportSec").scrollIntoView({behavior:"smooth"});
+  speak("செஷன் முடிஞ்சாச்சு பா. ரிப்போர்ட் ரெடி.",true);
+};
+$("downloadBtn").onclick=function(){
+  if(!S.reportHTML)makeReport();
+  var doc="<!doctype html><html><head><meta charset='utf-8'><title>Dr.Kichi Physio Report</title>"+
+    "<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:32px auto;padding:0 20px;color:#12312a}"+
+    "h3{color:#0b3b2e}.rsub{color:#4c6f66}table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid #d8e9e1}"+
+    "td:first-child{color:#4c6f66;font-weight:600;width:42%}td:last-child{font-weight:700}.note{color:#4c6f66;font-size:13px;line-height:1.6}</style></head><body>"+
+    S.reportHTML+"<p class='note'>PDF venum-na: browser menu → Print → Save as PDF.</p></body></html>";
+  var blob=new Blob([doc],{type:"text/html"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="dr-kichi-physio-report-"+new Date().toISOString().slice(0,10)+".html";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  $("reportHint").textContent="Download aachu pa — file open panni Print → “Save as PDF” select pannunga.";
+};
+$("copyBtn").onclick=function(){
+  if(!S.reportText)makeReport();
+  function done(){$("reportHint").textContent="Report copy aachu pa — WhatsApp / notes-la paste pannalam."}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(S.reportText).then(done).catch(done);
+  else done();
+};
+
+/* init */
+selectExercise(EXERCISES[0],false);
+syncSideUI();syncHud();syncVoiceBtns();setCharTag(false);updateClinical(true);
+})();
+</script>
+</body>
+</html>
